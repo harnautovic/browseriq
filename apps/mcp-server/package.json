@@ -1,0 +1,25 @@
+{
+  "name": "@browseriq/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-keys": "^4.11.0",
+    "@azure/web-pubsub": "^1.2.1",
+    "@browseriq/security": "0.1.0",
+    "@browseriq/shared": "0.1.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@azure/core-rest-pipeline": "^1.25.1",
+    "@modelcontextprotocol/client": "^2.5.0"
+  }
+}

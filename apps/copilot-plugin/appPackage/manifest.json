@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "0.1.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "BrowserIQ contributors",
+    "websiteUrl": "https://browseriq.example.invalid",
+    "privacyUrl": "https://browseriq.example.invalid/privacy",
+    "termsOfUseUrl": "https://browseriq.example.invalid/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "BrowserIQ${{APP_NAME_SUFFIX}}",
+    "full": "BrowserIQ for Microsoft Edge favorites"
+  },
+  "description": {
+    "short": "Find saved Edge favorites on request. Preview uses sample links only.",
+    "full": "Ask to search or list your saved Edge favorites, or retrieve one bookmark from a recent result. This preview uses sample links only. Sign in with the same work or school account in the BrowserIQ connection extension and approve each request in Edge. BrowserIQ does not edit favorites, search the web or browse your history."
+  },
+  "accentColor": "#00776D",
+  "validDomains": [
+    "browseriq.example.invalid"
+  ],
+  "agentConnectors": [
+    {
+      "id": "browseriq",
+      "displayName": "BrowserIQ",
+      "description": "Only for explicit requests to find, list, or retrieve saved Edge favorites or bookmarks. Not for general web searches, browsing history, or unrelated prompts. Preview uses sample links only.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://browseriq.example.invalid/mcp",
+          "mcpToolDescription": {
+            "file": "toolDescription.json"
+          },
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "REPLACE_WITH_OAUTH_VAULT_REFERENCE"
+          }
+        }
+      }
+    }
+  ]
+}

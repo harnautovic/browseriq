@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!apps/mcp-server/package.json
+!apps/mcp-server/src/*.ts
+!packages/security/package.json
+!packages/security/src/*.ts
+!packages/shared/package.json
+!packages/shared/src/*.ts

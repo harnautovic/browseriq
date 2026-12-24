@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BrowserIQ</title>
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true">
+        <path fill="currentColor" d="M3 5q0-4 4-4h18q4 0 4 4v29l-13-8-13 8z"/>
+        <circle cx="14" cy="12" r="5" fill="none" stroke="white" stroke-width="2.5"/>
+        <path stroke="white" stroke-width="2.5" stroke-linecap="round" d="m18 16 4 4"/>
+      </svg>
+      <h1>BrowserIQ</h1>
+      <span class="badge">This device only</span>
+    </header>
+    <main>
+      <fieldset id="controls" disabled>
+        <form id="search" role="search">
+          <label for="query">Search Edge favorites</label>
+          <div class="row">
+            <input id="query" type="search" placeholder="Title, website or folder"
+              autocomplete="off" spellcheck="false" required>
+            <button>Search</button>
+          </div>
+        </form>
+        <div class="row">
+          <button class="text" id="list">List favorites</button>
+          <label for="limit">Results</label>
+          <select id="limit"><option>5</option><option selected>10</option><option>25</option></select>
+        </div>
+        <p id="status" role="status"></p>
+        <ol id="results"></ol>
+        <details id="exclusions">
+          <summary>Excluded folders</summary>
+          <p>Check a folder to hide it and all its subfolders from results.</p>
+          <div id="folders"></div>
+        </details>
+      </fieldset>
+      <p role="alert" id="error"></p>
+    </main>
+    <footer>
+      <div>Last local request: <span id="last">Never</span></div>
+      <details>
+        <summary>Privacy &amp; connection</summary>
+        <p>Copilot is not connected. This version works offline. Nothing is sent to Copilot.</p>
+        <p>BrowserIQ saves only excluded folder IDs and the time of your last
+          successful request on this device. Opening a result visits that website.</p>
+      </details>
+    </footer>
+  </body>
+</html>

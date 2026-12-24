@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "BrowserIQ",
+  "version": "0.1.0",
+  "description": "Search your Edge favorites on this device. Choose folders to keep out of results.",
+  "permissions": ["bookmarks", "storage"],
+  "action": {
+    "default_title": "Search favorites with BrowserIQ",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

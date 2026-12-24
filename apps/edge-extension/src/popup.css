@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#142c3c, #eef6fc);
+  --accent: light-dark(#00675e, #6ce6cc);
+  --muted: light-dark(#4c6270, #b1c7d4);
+  --line: light-dark(#d7e3e7, #3f535f);
+  --tint: light-dark(#e1f6ef, #163f3b);
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: light-dark(#fff, #14232d);
+}
+body { width: 370px; max-width: 100vw; margin: 0; }
+header, .row { display: flex; align-items: center; gap: 8px; }
+header, main, footer { padding: 16px 20px; }
+header, footer { background: light-dark(#f4f9fa, #192d39); }
+svg { color: #00776d; }
+h1 { margin: 0; font-size: 21px; letter-spacing: -.6px; }
+.badge { margin-left: auto; border-radius: 18px; background: var(--tint); color: var(--accent); padding: 4px 9px; font-size: 12px; font-weight: 600; }
+fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+form label, summary { font-weight: 600; }
+.row { margin-top: 8px; }
+input, button, select { font: inherit; border-radius: 8px; padding: 8px; border: 1px solid var(--line); }
+input[type=search] { min-width: 0; flex: 1; }
+button, select, summary, #folders label { cursor: pointer; }
+button { font-weight: 600; padding-inline: 14px; background: var(--accent); color: light-dark(white, #14232d); border: 0; }
+button.text { margin-right: auto; padding-left: 0; background: none; color: var(--accent); }
+select { padding: 3px 6px; }
+button:hover, summary:hover, a:hover { text-decoration: underline; }
+p, footer, small { color: var(--muted); font-size: 13px; }
+p:empty, ol:empty { display: none; }
+#error { color: light-dark(#a31733, #ff9fa9); }
+ol, #folders { list-style: none; margin: 0; padding: 0; overflow: auto; max-height: 205px; }
+li, details { border-top: 1px solid var(--line); }
+a, #folders label { display: block; padding: 8px 4px; overflow-wrap: anywhere; }
+a { text-decoration: none; color: var(--accent); font-weight: 600; }
+small { display: block; font-weight: 400; }
+details { margin-top: 10px; padding-top: 10px; }
+#approval { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+#approval h2 { margin: 0; font-size: 16px; }
+#operation { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+input[type=checkbox] { accent-color: var(--accent); vertical-align: middle; }
