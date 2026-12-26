@@ -7,7 +7,7 @@ Let a person find their own Microsoft Edge favorites from ordinary Microsoft
 
 - without a declarative agent;
 - without a BrowserIQ server or bookmark database;
-- without any action by an IT or tenant administrator;
+- using existing Microsoft 365 access, subject to the organization's policies;
 - with steps a nontechnical user can follow.
 
 ## Design
@@ -77,9 +77,8 @@ three ways:
 - **Uploaded plugin (default).** The extension build packages `appPackage` as
   `dist/copilot/BrowserIQ.zip` with a fixed app ID, and the settings page
   offers it through **Save BrowserIQ plugin**. The user uploads it in Copilot
-  under **Plugins › Add › Upload**. Copilot Chat accepts it and lists it as
-  `browseriq`. This needs a Microsoft 365 Copilot licence but no app
-  registration, CLI or administrator.
+  under **Plugins › Add › Upload**. In testing, Chat listed it as `browseriq`
+  without the logo. This route needs no app registration or CLI.
 - **Personal skill (fallback).** The settings page also offers the bare
   `SKILL.md`, uploaded the same way, in case a tenant rejects the package.
 - **Organization or WIQD deployment.** The same app package can be uploaded in
@@ -100,30 +99,10 @@ In every case:
 
 ## Why this design
 
-Every route that sends requests to a BrowserIQ service needed something an
-ordinary employee can't do in the Microsoft tenant. The remote MCP server,
-Web PubSub relay, device registration and encryption layer that were built and
-tested for those routes are archived on the `archive/remote-experiments` branch.
-
-| Route | Result |
-| --- | --- |
-| Remote MCP server, no authentication | Works in Chat, but anyone could call it, so it is suitable only for public or synthetic data. |
-| Remote MCP server with `OAuthPluginVault` and Entra ID | Blocked: user consent is turned off for the app's permissions, so sign-in stops at "Need admin approval". |
-| Remote MCP server with `ApiKeyPluginVault` | Blocked: the tenant has reached its limit on API key registrations. |
-| Local MCP server (`localMcpServer`, preview) | Blocked: needs Windows' experimental agentic features (`odr.exe`), which the test PC doesn't offer yet. Copilot in the browser can't start local servers at all. |
-| **Extension → OneDrive file → skill** | **Works** with the user's own permissions. |
-
-### Trade-offs against the original brief
-
-- **More data leaves the device.** The whole filtered collection is in OneDrive,
-  not only the matches for a request. Folder exclusions and link scrubbing are
-  the controls; OneDrive protects the file like the user's other files.
-- **No per-request trigger.** The copy is refreshed when favorites change, not
-  when Copilot asks.
-- **No application-level encryption.** Copilot has to read the file in plain
-  text. TLS, OneDrive and Microsoft 365 handle transport and storage.
-- **No device routing, sign-in or revocation inside BrowserIQ.** Stopping the
-  copy deletes the file; OneDrive sharing and retention settings still apply.
+Using OneDrive avoids a separate service, device registration and sign-in.
+The trade-off is that OneDrive stores the whole filtered collection, not just
+the results of a lookup. The extension updates the file when favorites change,
+independently of Copilot requests. OneDrive sharing and retention policies apply.
 
 ## Workspaces
 
@@ -135,18 +114,6 @@ tested for those routes are archived on the `archive/remote-experiments` branch.
 | `assets`, `scripts` | Logo sources and the icon renderer (`npm run icons`) | Playwright Chromium |
 | `docs` | Design, privacy and security | — |
 
-Tooling: npm workspaces, Node.js 24+, TypeScript (strict), Node test runner
-and Playwright Chromium with temporary profiles.
-
-## Open questions
-
-- How reliably Copilot picks the skill without it being selected, and how
-  long Microsoft 365 search takes to reflect a changed file.
-- Distribution without Developer mode, for example through Microsoft Edge
-  Add-ons.
-- Whether plugin or skill upload needs anything beyond a Microsoft 365 Copilot
-  licence in tenants with stricter policies.
-- Where Copilot shows the plugin's name and logo. Copilot Chat accepted
-  `BrowserIQ.zip` (with placeholder `example.invalid` developer URLs) but
-  listed only the skill name. It's untested whether several people in one
-  tenant can upload packages with the same fixed app ID.
+After changing dependencies, run
+`npm install --package-lock-only --omit-lockfile-registry-resolved` to keep
+the workspace lockfile independent of the local npm registry.

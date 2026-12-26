@@ -4,8 +4,7 @@ export const MAX_QUERY_LENGTH = 200;
 
 export type BookmarkRequest =
   | { tool: "search_bookmarks"; query: string; limit?: number }
-  | { tool: "list_bookmarks"; limit?: number }
-  | { tool: "get_bookmark"; id: string };
+  | { tool: "list_bookmarks"; limit?: number };
 
 export interface Bookmark {
   readonly id: string;

@@ -21,10 +21,6 @@ test("folder IDs disambiguate duplicate names; exclusions prune all operations",
   assert.deepEqual(folders(tree).map(f => [f.id, f.parents.map(p => p.id)]),
     [["a", []], ["b", ["a"]], ["c", []]]);
   const exclude = new Set(["a"]);
-  assert.deepEqual(retrieve(tree, exclude, { tool: "get_bookmark", id: "1" }),
-    { bookmarks: [], truncated: false });
-  assert.deepEqual(retrieve(tree, exclude, { tool: "get_bookmark", id: "4" }).bookmarks,
-    [{ id: "4", title: "Foundry", url: "https://example.org/" }]);
   assert.deepEqual(retrieve(tree, exclude, { tool: "list_bookmarks" }).bookmarks.map(b => b.id),
     ["2", "3", "4"]);
   assert.deepEqual(retrieve(tree, exclude, { tool: "search_bookmarks", query: "foundry" })
@@ -40,7 +36,6 @@ test("matches all keywords across the path, title and URL; preserves ties", () =
 });
 
 test("rejects blank or oversized searches and invalid limits instead of listing everything", () => {
-  assert.throws(() => retrieve(tree, new Set(), { tool: "get_bookmark", id: " " }), RangeError);
   for (const query of ["", " \t ", "a".repeat(201)]) {
     assert.throws(() => retrieve(tree, new Set(), { tool: "search_bookmarks", query }), RangeError);
   }

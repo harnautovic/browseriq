@@ -60,22 +60,7 @@ file as plain text.
 | The user picks a local or shared folder | The settings page asks for a OneDrive folder; the status shows the folder name | BrowserIQ can't verify the folder's location or sharing |
 | Someone shares a file with the same name to the user | The skill tells Copilot to use only the user's own OneDrive file | Copilot's file choice isn't enforced by BrowserIQ |
 | Copilot uses the favorites for an unrelated request | The skill requires a current request for a BrowserIQ lookup or the user's own Edge bookmarks. It prioritizes opt-outs and tells Copilot not to reuse earlier results. Users can disable automatic skill selection. | Copilot controls skill selection. These instructions aren't an access control, and Microsoft 365 search can still surface the file for other prompts. |
-| Stale data after deletion | **Stop and delete the copy** removes the file | OneDrive recycle bin, retention policies and Copilot history |
+| Stale data after deletion | **Stop and delete the copy** attempts to remove the file. Check OneDrive and delete any remaining copy. | OneDrive recycle bin, retention policies and Copilot history |
 | Compromised extension update | Unpacked builds from reviewed source; minimal dependencies | Anyone who can change the loaded folder can change the extension |
-
-## Differences from the original brief
-
-The original design called for a remote MCP server, Entra ID, Web PubSub,
-per-request end-to-end encryption and Azure Front Door with hybrid
-post-quantum TLS. None of the authenticated remote routes could be used
-without administrator involvement (see
-[architecture](architecture.md#why-this-design)), so those parts were removed.
-As a result:
-
-- the filtered collection is stored in OneDrive rather than only matches being
-  sent per request;
-- there's no BrowserIQ token, device registration or revocation;
-- transport security, including any post-quantum key exchange, is whatever
-  OneDrive and Microsoft 365 provide.
 
 Report vulnerabilities as described in [SECURITY.md](../SECURITY.md).

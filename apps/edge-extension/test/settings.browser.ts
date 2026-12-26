@@ -88,7 +88,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   const status = () => page.evaluate(async () => (await chrome.storage.local.get("sync")).sync);
   const led = () => page.locator("#copy-state").getAttribute("data-state");
 
-  assert.equal(await page.getByRole("status").textContent(), "Off. Copilot can't see your favorites.");
+  assert.equal(await page.getByRole("status").textContent(), "Off. BrowserIQ isn't updating a copy.");
   assert.equal(await led(), "off");
   await page.getByRole("button", { name: "Choose OneDrive folder" }).click();
   await page.getByRole("status").getByText(/^On\. 2 favorites in “OneDrive”, updated /).waitFor();

@@ -48,7 +48,7 @@ export async function readSync(): Promise<SyncStatus | undefined> {
 const favorites = (count = 0) => count === 1 ? "1 favorite" : `${count} favorites`;
 
 export function describe(status: SyncStatus | undefined) {
-  if (!status) return "Off. Copilot can't see your favorites.";
+  if (!status) return "Off. BrowserIQ isn't updating a copy.";
   const folder = `“${status.folder}”`;
   switch (status.state) {
     case "waiting": return `Starting the copy in ${folder}…`;

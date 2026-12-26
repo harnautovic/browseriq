@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — 2026-12-26
+
+- Clarified when Microsoft 365 search can find the OneDrive copy and what
+  happens when syncing stops. The plugin now links to the project, privacy
+  notice and license on GitHub.
+
 ## 1.1.1 — 2026-12-26
 
 - The skill now asks Copilot to look up favorites only when you explicitly

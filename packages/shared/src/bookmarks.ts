@@ -65,14 +65,10 @@ export function retrieve(
   excluded: ReadonlySet<string>,
   request: BookmarkRequest,
 ): BookmarkResult {
-  if (request.tool !== "search_bookmarks" && request.tool !== "list_bookmarks" &&
-      request.tool !== "get_bookmark") {
+  if (request.tool !== "search_bookmarks" && request.tool !== "list_bookmarks") {
     throw new TypeError("Unknown bookmark operation.");
   }
-  if (request.tool === "get_bookmark" && !request.id.trim()) {
-    throw new RangeError("A favorite ID is required.");
-  }
-  const limit = request.tool === "get_bookmark" ? 1 : request.limit ?? DEFAULT_LIMIT;
+  const limit = request.limit ?? DEFAULT_LIMIT;
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
     throw new RangeError(`Choose between 1 and ${MAX_LIMIT} results.`);
   }
@@ -83,14 +79,14 @@ export function retrieve(
   const terms = [...new Set(phrase.split(/\s+/))];
   const matches: { bookmark: Bookmark; score: number }[] = [];
   for (const { node, parents } of walk(tree, excluded)) {
-    if (!node.url || (request.tool === "get_bookmark" && node.id !== request.id)) continue;
+    if (!node.url) continue;
     const url = webUrl(node.url);
     if (!url) continue;
 
     const bookmark = { id: node.id, title: node.title, url: url.href };
     const score = request.tool === "search_bookmarks" ? rank(bookmark, parents, terms, phrase) : 1;
     if (score > 0) matches.push({ bookmark, score });
-    if (request.tool === "get_bookmark" || (request.tool === "list_bookmarks" && matches.length > limit)) break;
+    if (request.tool === "list_bookmarks" && matches.length > limit) break;
   }
   matches.sort((a, b) => b.score - a.score);
   return {

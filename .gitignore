@@ -10,11 +10,16 @@ test-results/
 !.env.example
 .npmrc
 .vscode/settings.json
+.DS_Store
+.localConfigs
+.deployment
+/apps/copilot-plugin/appPackage/build/
 *.pem
 *.key
 *.pfx
 *.p12
 *.zip
+BrowserIQ Favorites.md
 Bookmarks
 Bookmarks.bak
 [Bb]ookmarks*.html

@@ -45,14 +45,16 @@ the OneDrive app uploads the file, and Microsoft 365 stores, indexes and
 protects it under your organization's policies, like any other file you save.
 Anyone you share the folder with can read it.
 
-**Stop and delete the copy** deletes the file and forgets the folder. OneDrive
-keeps deleted files in its recycle bin for a while. Uninstalling the extension
+**Stop and delete the copy** stops syncing, forgets the folder and tries to
+delete the file. If it remains in OneDrive, delete it there. OneDrive keeps
+deleted files in its recycle bin for a while. Uninstalling the extension
 does not delete the file.
 
 ## In Copilot
 
-The BrowserIQ skill contains only instructions. It has no server, so nothing
-is sent to BrowserIQ. When you ask about your favorites, Copilot reads the file
-with your own permissions. Your prompts, the parts of the file Copilot uses and
-its answers are handled under Microsoft 365 Copilot's privacy and retention
-terms, which may keep them after you delete the file.
+The skill asks Copilot to use the file only for explicit BrowserIQ lookups
+or requests about your Edge bookmarks. That instruction doesn't control
+Microsoft 365 search, which can surface the file for unrelated prompts even
+if you disable automatic skill use. Your prompts, the parts of the file
+Copilot uses and its answers are subject to Microsoft 365 privacy and retention
+policies and may be kept after you delete the file.
