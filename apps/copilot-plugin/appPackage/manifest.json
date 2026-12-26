@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
   "manifestVersion": "1.31",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "id": "${{TEAMS_APP_ID}}",
   "developer": {
     "name": "BrowserIQ contributors",
@@ -18,30 +18,14 @@
     "full": "BrowserIQ for Microsoft Edge favorites"
   },
   "description": {
-    "short": "Find saved Edge favorites on request. Preview uses sample links only.",
-    "full": "Ask to search or list your saved Edge favorites, or retrieve one bookmark from a recent result. This preview uses sample links only. Sign in with the same work or school account in the BrowserIQ connection extension and approve each request in Edge. BrowserIQ does not edit favorites, search the web or browse your history."
+    "short": "Find your saved Edge favorites from the copy BrowserIQ keeps in your OneDrive.",
+    "full": "Ask Copilot to find, look up or list your Microsoft Edge favorites. The BrowserIQ Edge extension keeps a filtered copy of your favorites in a OneDrive folder you choose, and this skill tells Copilot to answer from that file only. No BrowserIQ server is involved: Copilot reads the file with the Microsoft 365 access you already have. BrowserIQ doesn't copy browsing history, passwords or cookies."
   },
   "accentColor": "#00776D",
-  "validDomains": [
-    "browseriq.example.invalid"
-  ],
-  "agentConnectors": [
+  "validDomains": [],
+  "agentSkills": [
     {
-      "id": "browseriq",
-      "displayName": "BrowserIQ",
-      "description": "Only for explicit requests to find, list, or retrieve saved Edge favorites or bookmarks. Not for general web searches, browsing history, or unrelated prompts. Preview uses sample links only.",
-      "toolSource": {
-        "remoteMcpServer": {
-          "mcpServerUrl": "https://browseriq.example.invalid/mcp",
-          "mcpToolDescription": {
-            "file": "toolDescription.json"
-          },
-          "authorization": {
-            "type": "OAuthPluginVault",
-            "referenceId": "REPLACE_WITH_OAUTH_VAULT_REFERENCE"
-          }
-        }
-      }
+      "folder": "skills/edge-favorites"
     }
   ]
 }

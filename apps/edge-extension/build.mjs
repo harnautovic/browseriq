@@ -3,12 +3,17 @@ import { build } from "esbuild";
 
 await mkdir("dist", { recursive: true });
 await build({
-  entryPoints: ["src/popup.ts"],
+  entryPoints: {
+    popup: "src/popup.ts",
+    background: "src/sync-worker.ts",
+    offscreen: "src/offscreen.ts",
+    sync: "src/sync.ts",
+  },
   bundle: true,
   format: "esm",
   platform: "browser",
-  outfile: "dist/popup.js",
+  outdir: "dist",
 });
-for (const file of ["manifest.json", "popup.html", "popup.css"]) {
+for (const file of ["manifest.json", "popup.html", "popup.css", "offscreen.html", "sync.html"]) {
   await copyFile(`src/${file}`, `dist/${file}`);
 }

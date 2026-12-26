@@ -4,14 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "build:connection": "node build-connection.ts"
+    "build": "node build.mjs"
   },
   "dependencies": {
-    "@browseriq/security": "0.1.0",
     "@browseriq/shared": "0.1.0",
-    "idb-keyval": "^6.2.2",
-    "oauth4webapi": "^3.8.9",
-    "zod": "^4.6.7"
+    "idb-keyval": "^6.2.2"
   }
 }

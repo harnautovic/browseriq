@@ -1,80 +1,56 @@
-# Privacy in the local preview
+# Privacy
 
-Opening the popup reads the last successful request time from local extension
-storage. Typing does not search. Submitting a search, listing favorites or
-opening the folder chooser explicitly asks Edge for the current tree through
-[`chrome.bookmarks.getTree()`](https://developer.chrome.com/docs/extensions/reference/api/bookmarks).
-The permission also allows editing at the browser API level; BrowserIQ uses
-it only to read. Edge returns the full tree, including excluded folders. The
-chooser needs their names; retrieval skips their entire subtrees before
-matching. Exclusions do not prevent Edge itself from reading those folders.
+## On this device
 
-BrowserIQ does not build a saved index, sync data, request cookies, collect
-history or passwords, load website icons, log searches or send telemetry.
-The popup has no network connection permission in its content security
-policy. Selecting a result opens its original web address in a separate tab.
-That site and normal browser features such as history and Edge sync operate
-under their own privacy settings.
+The popup reads your favorites through
+[`chrome.bookmarks.getTree()`](https://developer.chrome.com/docs/extensions/reference/api/bookmarks)
+only when you search, list or open the folder chooser. Typing alone doesn't
+search. The permission would also allow editing; BrowserIQ only reads.
 
-Only folder IDs and the last successful local request timestamp are kept in
-[`chrome.storage.local`](https://developer.chrome.com/docs/extensions/reference/api/storage).
-No search strings, titles, folder names, URLs or result IDs are saved there.
-Uncheck a folder to include it again. Moving a favorite out of a hidden folder
-makes it visible. Recreated folders may get new IDs; check your settings after
-an import. Removing the extension clears its local preferences.
+BrowserIQ doesn't read cookies, history, passwords, open tabs or page
+content. It doesn't load site icons, log searches or send telemetry, and its
+pages can't open network connections (`connect-src 'none'`). Opening a result
+visits that website in a new tab.
 
-## Separate connection preview
+Stored locally:
 
-The opt-in [connection extension](../apps/mcp-server/README.md#separate-edge-connection-preview)
-does not request bookmark access. Choosing Connect opens Microsoft sign-in.
-It keeps a non-extractable signing key and device registration in the profile's
-IndexedDB. The API token stays in worker memory. The server stores tenant and
-user object IDs, a random device ID, public key, expiration and revocation flag
-in a development SQLite file or, in hosted mode, registration metadata in Azure
-Table Storage. No email, browser history or favorite data is needed. Registrations
-expire after 30 days. SQLite removes expired rows on startup or enrollment.
-The hosted store reserves a digest of the public key and retains a revocation
-marker until expiry to prevent reuse and support retries. Expired registrations
-are filtered immediately, removed on the next roster update or when the entire
-roster expires. Startup and hourly cleanup remove expired rows, not necessarily
-at the instant of expiry. Storage retention and backup policies also apply.
+- In [`chrome.storage.local`](https://developer.chrome.com/docs/extensions/reference/api/storage):
+  excluded folder IDs, the time of your last local search, and the copy status
+  (a random setup ID, folder name, state, last update time, number of favorites
+  and a hash of the exported text).
+- In IndexedDB: the handle to the folder you chose.
 
-The connection preview displays the requested search, list limit or lookup
-handle only in its popup. The toolbar badge shows **1**, not the search.
-Only **Allow once** releases matching sample links. Prompt details are not
-saved to disk. No approval carries over to a reconnect.
+No search text, titles or links are stored by the extension. Removing the
+extension clears these settings.
 
-During a sign-in, the worker remembers the time BrowserIQ last confirmed
-an approved reply, including an empty result. The timestamp survives closing
-the popup, but not disconnect, sign-in expiry or worker restart. Declining
-does not update it. An absent confirmation does not prove that a response
-was never delivered. No request history is kept.
+## The Copilot copy
 
-Disconnect stops local reconnects and replaces the local key with a pending
-device ID and expiry before contacting the server. Retry pending removal online
-using the same account. Uninstalling alone does not revoke server access.
-Another signed-in instance can revoke the device. Microsoft account consent is
-separate from device registration.
+The copy is off until you choose a folder. When it's on, BrowserIQ writes
+`BrowserIQ Favorites.md` to that folder whenever your favorites or exclusions
+change. The file contains, for every favorite outside excluded folders:
 
-## Separate server preview
+- the title, the link and the folder path.
 
-The optional HTTPS listener has no access to real favorites. It contacts Microsoft for
-identity metadata and signing keys and only searches invented links. The
-opt-in relay mode uses Key Vault to sign a session digest and Web PubSub
-for encrypted synthetic messages. The relay can observe direction, timing,
-size, opaque session and request correlation, sequence and expiry, not the
-plaintext query or links. The application keeps temporary routing metadata,
-opaque result handles, session keys and request counts in memory. It does not
-log tokens, queries or results, and marks MCP responses `no-store`. Use
-synthetic queries only. The local automated tests use disposable credentials
-and do not contact Microsoft.
+It leaves out:
 
-## Before remote access ships
+- favorites in excluded folders and their subfolders;
+- links that aren't `http` or `https`, or that contain a user name or password;
+- query parameters that look like secrets (for example `token`, `session`,
+  `sig`, `code`) and link fragments that carry values.
 
-The planned service will process the query and selected results in memory,
-not store bookmarks. The managed relay will see routing metadata, timing
-and message sizes, not readable content. The application must decrypt selected
-results, and Copilot will receive them. A saved URL can contain sensitive query
-parameters or fragments. Require a review of disclosure and URL minimization
-before remote release. Chat and organizational retention policies may apply
-even after disconnecting. See the [trust model](security.md).
+BrowserIQ can't check that the folder you choose is in OneDrive. If it is,
+the OneDrive app uploads the file, and Microsoft 365 stores, indexes and
+protects it under your organization's policies, like any other file you save.
+Anyone you share the folder with can read it.
+
+**Stop and delete the copy** deletes the file and forgets the folder. OneDrive
+keeps deleted files in its recycle bin for a while. Uninstalling the extension
+does not delete the file.
+
+## In Copilot
+
+The BrowserIQ plugin contains only instructions. It has no server, so nothing
+is sent to BrowserIQ. When you ask about your favorites, Copilot reads the file
+with your own permissions. Your prompts, the parts of the file Copilot uses and
+its answers are handled under Microsoft 365 Copilot's privacy and retention
+terms, which may keep them after you delete the file.

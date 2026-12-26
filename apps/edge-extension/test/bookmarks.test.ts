@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { folders, retrieve } from "@browseriq/shared/bookmarks";
+import { exportFavorites, favoritesDocument, folders, retrieve } from "@browseriq/shared/bookmarks";
 
 const tree = [{
   id: "0", title: "", children: [
@@ -68,4 +68,38 @@ test("omits malformed, non-web and embedded-credential URLs", () => {
   const nodes = urls.map((url, i) => ({ id: `${i + 1}`, title: "Site", url }));
   assert.deepEqual(retrieve(nodes, new Set(), { tool: "list_bookmarks" }).bookmarks,
     [{ id: "6", title: "Site", url: "https://example.org/" }]);
+});
+
+test("OneDrive export writes one self-contained line per web favorite and honours exclusions", () => {
+  const exported = exportFavorites(tree, new Set(["a"]));
+  assert.equal(exported.count, 3);
+  assert.equal(exported.body, [
+    "- Learn — <https://example.org/foundry> — Docs",
+    "- Foundry tips — <https://example.org/tips> — Docs",
+    "- Foundry — <https://example.org/> — Docs",
+  ].join("\n"));
+  const document = favoritesDocument(exported, new Date(Date.UTC(2026, 11, 26, 16)));
+  assert.match(document, /^# BrowserIQ favorites\n/);
+  assert.ok(document.includes("\nUpdated: 2026-12-26T16:00:00.000Z\nFavorites: 3\n\n- Learn"));
+  assert.ok(document.endsWith("— Docs\n"));
+});
+
+test("OneDrive export drops secret link parts and neutralises titles", () => {
+  const nodes = [
+    { id: "1", title: "Line\nbreak <img src=x> [link](https://evil) *bold*",
+      url: "https://example.org/a?q=azure&access_token=abc&sig=def&X-Amz-Signature=1#frag" },
+    { id: "2", title: "\u202ECallback", url: "https://app.example/cb#id_token=xyz" },
+    { id: "3", title: " ", url: "https://example.org/?api_key=1&code=2&keyword=ok" },
+    { id: "4", title: "Signed in", url: "https://user:pass@example.org/" },
+    { id: "5", title: "a".repeat(400), url: "javascript:alert(1)" },
+    { id: "6", title: "b".repeat(400), url: "https://example.org/long" },
+  ];
+  const lines = exportFavorites([{ id: "f", title: "Work", children: nodes }], new Set()).body.split("\n");
+  assert.deepEqual(lines.slice(0, 3), [
+    "- Line break \\<img src=x\\> \\[link\\](https://evil) \\*bold\\* — <https://example.org/a?q=azure#frag> — Work",
+    "- Callback — <https://app.example/cb> — Work",
+    "- Untitled favorite — <https://example.org/?keyword=ok> — Work",
+  ]);
+  assert.equal(lines.length, 4);
+  assert.equal(lines[3], `- ${"b".repeat(299)}… — <https://example.org/long> — Work`);
 });

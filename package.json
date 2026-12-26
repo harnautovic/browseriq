@@ -8,10 +8,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && npm run build -w @browseriq/edge-extension",
-    "build:connection": "npm run typecheck && npm run build:connection -w @browseriq/edge-extension",
-    "plugin:tools": "node apps/mcp-server/scripts/export-plugin-tools.ts",
     "test": "node --test apps/*/test/*.test.ts",
-    "start:mcp": "npm start -w @browseriq/mcp-server",
     "test:browser": "node --test apps/*/test/*.browser.ts"
   },
   "devDependencies": {

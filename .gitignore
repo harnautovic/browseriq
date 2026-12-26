@@ -1,9 +1,6 @@
 /BROWSERIQ-LEARNINGS.md
 node_modules/
 dist/
-dist-connection/
-*.sqlite
-*.sqlite-*
 coverage/
 test-results/
 *.log
@@ -13,12 +10,6 @@ test-results/
 !.env.example
 .npmrc
 .vscode/settings.json
-.azure/
-.copilot-azure/
-*.bicepparam
-*.parameters.json
-!/infra/main.parameters.json
-/infra/main.json
 *.pem
 *.key
 *.pfx

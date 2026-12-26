@@ -1,30 +1,32 @@
 # BrowserIQ
 
-Search Microsoft Edge favorites on your device. BrowserIQ is working toward
-explicit bookmark retrieval in ordinary Microsoft 365 Copilot Chat, without a
-dedicated agent or a central bookmark database.
+Find your Microsoft Edge favorites from Microsoft 365 Copilot Chat.
 
-**Local preview:** the unpacked Manifest V3 extension works offline. No
-subscription or account is needed to try the popup.
+BrowserIQ has two parts:
 
-**[Connection preview](apps/mcp-server/README.md#separate-edge-connection-preview):**
-a second, opt-in extension tests Microsoft sign-in, registered devices,
-authenticated encryption and approval for each remote request. It has
-**no bookmarks permission**. Only synthetic links are available remotely.
-Live Entra consent, Azure routing and Key Vault signing have not been verified.
+- **[Edge extension](apps/edge-extension):** search your favorites on this
+  device, and optionally keep a filtered copy, `BrowserIQ Favorites.md`, in a
+  OneDrive folder you choose.
+- **[Copilot plugin](apps/copilot-plugin/README.md):** a skill-only Microsoft
+  365 Copilot plugin that tells Copilot to answer favorites questions from that
+  file, using the access you already have to your own OneDrive.
 
-**[Copilot plugin](apps/copilot-plugin/README.md):** the standalone Work IQ
-project packages one OAuth-protected connector and three read-only tool
-definitions. Its offline ZIP uses a non-routable endpoint and a placeholder
-OAuth reference. It is not ready to install or verified in Copilot Chat.
+```mermaid
+flowchart LR
+    Favorites[Edge favorites] -->|read only| Extension[BrowserIQ extension]
+    Extension -->|writes BrowserIQ Favorites.md| Folder[Your OneDrive folder]
+    Folder -->|OneDrive sync and Microsoft 365 search| Copilot[Microsoft 365 Copilot Chat]
+    Skill[BrowserIQ skill] -.->|tells Copilot how to read the file| Copilot
+```
 
-**Server preview:** a separate [MCP server](apps/mcp-server/README.md)
-supports authenticated search, list and lookup against synthetic devices.
-The [Web PubSub preview](apps/mcp-server/README.md#web-pubsub-preview) is
-tested with an offline Azure SDK transport and a separate Chromium client.
-It is not part of the installed popup. No Azure account is needed for tests.
+There's no BrowserIQ server, database, connector, sign-in or declarative
+agent, and nothing for an administrator to approve. BrowserIQ itself never
+connects to the internet; OneDrive uploads the file like any other file you save.
 
-## Try it in Edge
+> **Status:** preview. The extension is loaded unpacked, and the plugin is
+> provisioned per user with the WIQD CLI. See [limits](#limits).
+
+## Try it
 
 Use Node.js 24 or later with npm. From the repository root:
 
@@ -33,24 +35,43 @@ npm ci
 npm run build
 ```
 
-1. Open `edge://extensions`, enable **Developer mode**, choose **Load unpacked**
-   and select [apps/edge-extension/dist](./apps/edge-extension/dist) generated
-   by the build. See [Microsoft's sideloading guide](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading).
-2. Open **BrowserIQ** from Extensions. Enter a title, domain or folder keyword
-   and choose **Search**, or explicitly choose **List favorites**. Results default
-   to 10 and are capped at 25. Blank searches do not list favorites.
-3. Under **Excluded folders**, check any folders to hide. Their subfolders are
-   hidden too. Settings stay in this browser profile. Click a result to visit it.
+1. **Load the extension.** Open `edge://extensions`, turn on **Developer mode**,
+   choose **Load unpacked** and select `apps/edge-extension/dist`. See
+   [Microsoft's sideloading guide](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading).
+2. **Search locally (optional).** Open **BrowserIQ** from the toolbar, type a
+   title, site or folder and choose **Search**. Under **Excluded folders**, tick
+   folders you never want searched or copied.
+3. **Turn on the Copilot copy.** In the popup choose **Set up**, then
+   **Choose OneDrive folder**, and pick or create a folder inside OneDrive, for
+   example `OneDrive - Microsoft › Documents › BrowserIQ`. When Edge asks, allow
+   BrowserIQ to edit files there; **Allow every time** avoids a prompt after
+   each restart. BrowserIQ rewrites the file a couple of seconds after your
+   favorites or exclusions change.
+4. **Add the plugin.** Follow the [plugin README](apps/copilot-plugin/README.md)
+   to provision it and open its install link.
+5. **Ask Copilot**, for example *"Find my Edge favorites about expense reports."*
+   If the skill doesn't pick it up, select **BrowserIQ** under your skills, or
+   type `/` and attach `BrowserIQ Favorites.md`.
 
-Search requires every word, ignoring case. It favors exact and prefix title
-matches, then other title, URL and folder matches. Ties and lists follow
-browser tree order. Only HTTP(S) links without embedded credentials appear.
-No bookmark editing, background scanning, account access or website permissions.
+To stop, choose **Stop and delete the copy** on the setup page. Removing the
+extension leaves the file in OneDrive; delete it there if you no longer want it.
+
+## Limits
+
+- Copilot finds the file through Microsoft 365 search, so new changes can take
+  a while to show up in answers.
+- Copilot decides when to use a skill. In testing, it sometimes needed the
+  skill to be selected explicitly.
+- The file holds every favorite outside your excluded folders, not just the
+  ones you ask about. Anyone you share the folder with can read it.
+- Favorite titles come from websites. They are marked as data, which lowers but
+  doesn't remove the risk of prompt injection.
+- After an Edge restart without **Allow every time**, the copy pauses
+  (a **!** on the icon) until you choose **Resume syncing**.
 
 ## Project guide
 
-- [Architecture, dependencies, milestones and blockers](docs/architecture.md)
-- [Trust boundaries and encryption proposal](docs/security.md) and [privacy](docs/privacy.md)
+- [Architecture and design decisions](docs/architecture.md)
+- [Privacy](docs/privacy.md) and [security](docs/security.md)
 - [Development and testing](CONTRIBUTING.md)
-- [Deployment and self-hosting prerequisites](infra/azure/README.md)
-- [Reporting security issues](SECURITY.md) and [MIT license](LICENSE)
+- [Reporting security issues](SECURITY.md) and the [MIT license](LICENSE)

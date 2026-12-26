@@ -21,6 +21,8 @@ form label, summary { font-weight: 600; }
 .row { margin-top: 8px; }
 input, button, select { font: inherit; border-radius: 8px; padding: 8px; border: 1px solid var(--line); }
 input[type=search] { min-width: 0; flex: 1; }
+#values textarea { display: block; box-sizing: border-box; width: 100%; margin: 4px 0 12px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; resize: none; font: 13px/1.4 monospace; overflow-wrap: anywhere; }
+#values a[hidden] { display: none; }
 button, select, summary, #folders label { cursor: pointer; }
 button { font-weight: 600; padding-inline: 14px; background: var(--accent); color: light-dark(white, #14232d); border: 0; }
 button.text { margin-right: auto; padding-left: 0; background: none; color: var(--accent); }
@@ -39,3 +41,10 @@ details { margin-top: 10px; padding-top: 10px; }
 #approval h2 { margin: 0; font-size: 16px; }
 #operation { color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
 input[type=checkbox] { accent-color: var(--accent); vertical-align: middle; }
+footer .row { align-items: baseline; }
+#copy-settings { margin: 0 0 0 auto; padding: 0; }
+body.page { width: auto; max-width: 640px; margin: 0 auto; }
+.page h2 { margin: 0 0 4px; font-size: 18px; }
+.page ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
+.page li { border: 0; margin-bottom: 6px; }
+.page #state { color: var(--ink); font-size: 14px; margin-top: 16px; }

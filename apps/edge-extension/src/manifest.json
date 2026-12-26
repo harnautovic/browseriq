@@ -2,8 +2,10 @@
   "manifest_version": 3,
   "name": "BrowserIQ",
   "version": "0.1.0",
-  "description": "Search your Edge favorites on this device. Choose folders to keep out of results.",
-  "permissions": ["bookmarks", "storage"],
+  "description": "Search your Edge favorites on this device. Optionally keep a copy in your OneDrive so Microsoft 365 Copilot can find them.",
+  "permissions": ["bookmarks", "storage", "offscreen"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "sync.html", "open_in_tab": true },
   "action": {
     "default_title": "Search favorites with BrowserIQ",
     "default_popup": "popup.html"

@@ -15,7 +15,7 @@
         <path stroke="white" stroke-width="2.5" stroke-linecap="round" d="m18 16 4 4"/>
       </svg>
       <h1>BrowserIQ</h1>
-      <span class="badge">This device only</span>
+      <span class="badge" id="scope">This device only</span>
     </header>
     <main>
       <fieldset id="controls" disabled>
@@ -44,11 +44,16 @@
     </main>
     <footer>
       <div>Last local request: <span id="last">Never</span></div>
+      <div class="row">
+        <span>Copilot copy: <span id="copy"></span></span>
+        <button class="text" id="copy-settings">Set up</button>
+      </div>
       <details>
         <summary>Privacy &amp; connection</summary>
-        <p>Copilot is not connected. This version works offline. Nothing is sent to Copilot.</p>
-        <p>BrowserIQ saves only excluded folder IDs and the time of your last
-          successful request on this device. Opening a result visits that website.</p>
+        <p>Searching here works offline. Copilot can see your favorites only if you turn on the
+          Copilot copy, which saves them to a OneDrive folder you choose.</p>
+        <p>BrowserIQ saves excluded folder IDs, the time of your last successful request and the
+          copy settings on this device. Opening a result visits that website.</p>
       </details>
     </footer>
   </body>

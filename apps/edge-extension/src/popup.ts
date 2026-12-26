@@ -1,5 +1,7 @@
 import { MAX_QUERY_LENGTH, type BookmarkRequest } from "@browseriq/shared";
 import { folders, retrieve } from "@browseriq/shared/bookmarks";
+import { readExclusions } from "./exclusions.ts";
+import { describe, readSync } from "./sync-state.ts";
 
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -16,16 +18,10 @@ const results = element("results");
 const exclusions = element<HTMLDetailsElement>("exclusions");
 const folderList = element("folders");
 const last = element("last");
+const scope = element("scope");
+const copy = element("copy");
+const copySettings = element<HTMLButtonElement>("copy-settings");
 query.maxLength = MAX_QUERY_LENGTH;
-
-async function readExclusions() {
-  const { excludedIds } = await chrome.storage.local.get("excludedIds");
-  if (excludedIds === undefined) return new Set<string>();
-  if (!Array.isArray(excludedIds) || !excludedIds.every(id => typeof id === "string")) {
-    throw new Error("Invalid folder preferences");
-  }
-  return new Set<string>(excludedIds);
-}
 
 function clearResults() {
   results.replaceChildren();
@@ -133,6 +129,25 @@ exclusions.addEventListener("toggle", () => {
   if (exclusions.open) void loadFolders();
   else folderList.replaceChildren();
 });
+copySettings.addEventListener("click", () => {
+  void chrome.runtime.openOptionsPage().then(() => window.close());
+});
+
+async function showCopy() {
+  try {
+    const status = await readSync();
+    copy.textContent = describe(status);
+    copySettings.textContent = !status ? "Set up" : status.state === "synced" ? "Settings" : "Fix";
+    scope.textContent = status ? "Copy in OneDrive" : "This device only";
+  } catch {
+    copy.textContent = "Couldn't read the copy settings.";
+    copySettings.textContent = "Fix";
+  }
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && "sync" in changes) void showCopy();
+});
+void showCopy();
 
 try {
   const { lastRequest } = await chrome.storage.local.get("lastRequest");

@@ -14,9 +14,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Check compiled Key Vault protections and signing permissions
-        shell: bash
-        run: bicep build infra/main.bicep --no-restore --stdout | node infra/azure/check-vault.mjs
       - run: npm ci
       - run: npm run build
       - run: npm test

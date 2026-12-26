@@ -3,7 +3,6 @@ env/.env.*.user
 env/.env.local
 .localConfigs
 appPackage/build
-wiqd.plugin.id
 
 # dependencies
 node_modules/
