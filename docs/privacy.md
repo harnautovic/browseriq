@@ -4,8 +4,9 @@
 
 The popup reads your favorites through
 [`chrome.bookmarks.getTree()`](https://developer.chrome.com/docs/extensions/reference/api/bookmarks)
-only when you search, list or open the folder chooser. Typing alone doesn't
-search. The permission would also allow editing; BrowserIQ only reads.
+only when you search or choose **Show all**, and the settings page reads them
+to list your folders. Typing alone doesn't search. The permission would also
+allow editing; BrowserIQ only reads.
 
 BrowserIQ doesn't read cookies, history, passwords, open tabs or page
 content. It doesn't load site icons, log searches or send telemetry, and its
@@ -15,9 +16,9 @@ visits that website in a new tab.
 Stored locally:
 
 - In [`chrome.storage.local`](https://developer.chrome.com/docs/extensions/reference/api/storage):
-  excluded folder IDs, the time of your last local search, and the copy status
-  (a random setup ID, folder name, state, last update time, number of favorites
-  and a hash of the exported text).
+  the IDs of folders you unticked, and the copy status (a random setup ID,
+  folder name, state, last update time, number of favorites and a hash of the
+  exported text).
 - In IndexedDB: the handle to the folder you chose.
 
 No search text, titles or links are stored by the extension. Removing the
@@ -26,14 +27,15 @@ extension clears these settings.
 ## The Copilot copy
 
 The copy is off until you choose a folder. When it's on, BrowserIQ writes
-`BrowserIQ Favorites.md` to that folder whenever your favorites or exclusions
-change. The file contains, for every favorite outside excluded folders:
+`BrowserIQ Favorites.md` to that folder whenever your favorites or folder
+choices change. The file contains, for every favorite in the folders you leave
+ticked:
 
 - the title, the link and the folder path.
 
 It leaves out:
 
-- favorites in excluded folders and their subfolders;
+- favorites in unticked folders and their subfolders;
 - links that aren't `http` or `https`, or that contain a user name or password;
 - query parameters that look like secrets (for example `token`, `session`,
   `sig`, `code`) and link fragments that carry values.
@@ -49,7 +51,7 @@ does not delete the file.
 
 ## In Copilot
 
-The BrowserIQ plugin contains only instructions. It has no server, so nothing
+The BrowserIQ skill contains only instructions. It has no server, so nothing
 is sent to BrowserIQ. When you ask about your favorites, Copilot reads the file
 with your own permissions. Your prompts, the parts of the file Copilot uses and
 its answers are handled under Microsoft 365 Copilot's privacy and retention

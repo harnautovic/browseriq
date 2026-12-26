@@ -1,6 +1,8 @@
+import { folders } from "@browseriq/shared/bookmarks";
 import { del, get, set } from "idb-keyval";
+import { readExclusions } from "./exclusions.ts";
 import {
-  describe, FILE_NAME, FOLDER_KEY, READ_WRITE, readSync, type SyncStatus, type WorkerRequest,
+  describe, FILE_NAME, FOLDER_KEY, light, READ_WRITE, readSync, type SyncStatus, type WorkerRequest,
 } from "./sync-state.ts";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -10,15 +12,21 @@ function element<T extends HTMLElement>(id: string): T {
 }
 
 const controls = element<HTMLFieldSetElement>("controls");
+const copyState = element("copy-state");
 const state = element("state");
 const error = element("error");
 const choose = element<HTMLButtonElement>("choose");
 const now = element<HTMLButtonElement>("now");
 const stop = element<HTMLButtonElement>("stop");
+const folderList = element("folders");
+const folderError = element("folder-error");
 let folder: FileSystemDirectoryHandle | undefined;
+
+element("version").textContent = chrome.runtime.getManifest().version;
 
 function render(status: SyncStatus | undefined) {
   state.textContent = describe(status);
+  copyState.dataset.state = light(status);
   choose.hidden = status !== undefined;
   now.hidden = stop.hidden = status === undefined;
   now.textContent = status?.state === "paused" ? "Resume syncing" : "Update now";
@@ -106,10 +114,60 @@ stop.addEventListener("click", busy(async () => {
   }
 }));
 
+async function loadFolders() {
+  folderError.textContent = "";
+  folderList.replaceChildren();
+  try {
+    const excluded = await readExclusions();
+    const name = (title: string) => title || "Untitled folder";
+    const rows = folders(await chrome.bookmarks.getTree()).map(entry => {
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      const path = document.createElement("span");
+      if (entry.parents.length > 0) {
+        const parents = document.createElement("span");
+        parents.className = "parents";
+        parents.textContent = `${entry.parents.map(parent => name(parent.title)).join(" / ")} / `;
+        path.append(parents);
+      }
+      path.append(name(entry.title));
+      label.append(checkbox, path);
+      folderList.append(label);
+      return { entry, checkbox };
+    });
+    const refresh = () => {
+      for (const { entry, checkbox } of rows) {
+        const inherited = entry.parents.some(parent => excluded.has(parent.id));
+        checkbox.disabled = inherited;
+        checkbox.checked = !inherited && !excluded.has(entry.id);
+      }
+    };
+    refresh();
+    for (const { entry, checkbox } of rows) {
+      checkbox.addEventListener("change", async () => {
+        if (checkbox.checked) excluded.delete(entry.id);
+        else excluded.add(entry.id);
+        try {
+          await chrome.storage.local.set({ excludedIds: [...excluded] });
+          refresh();
+        } catch {
+          folderList.replaceChildren();
+          folderError.textContent = "Couldn't save this change. Reload this page to review your folders.";
+        }
+      });
+    }
+  } catch {
+    folderList.replaceChildren();
+    folderError.textContent = "Couldn't load your folders. Reload this page to try again.";
+  }
+}
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && "sync" in changes) void readSync().then(render, () => {});
 });
 
+void loadFolders();
 try {
   const stored: unknown = await get(FOLDER_KEY);
   if (stored instanceof FileSystemDirectoryHandle) folder = stored;

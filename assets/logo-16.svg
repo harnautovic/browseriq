@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <defs>
+    <linearGradient id="biq-bezel-s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#dadff1"/>
+      <stop offset=".55" stop-color="#8590c4"/>
+      <stop offset="1" stop-color="#f1f3fc"/>
+    </linearGradient>
+    <radialGradient id="biq-orb-s" cx=".5" cy=".85" r=".85">
+      <stop offset="0" stop-color="#7f9eff"/>
+      <stop offset=".5" stop-color="#3350e6"/>
+      <stop offset="1" stop-color="#101a70"/>
+    </radialGradient>
+  </defs>
+  <circle cx="7.5" cy="8.5" r="7.1" fill="url(#biq-bezel-s)" stroke="#4d5a9e" stroke-width=".6"/>
+  <circle cx="7.5" cy="8.5" r="5.7" fill="url(#biq-orb-s)"/>
+  <path fill="#ffffff" d="M5 5h5v7l-2.5-1.6L5 12z"/>
+  <path fill="#d0127a" d="M13.5 0q.5 2 2.5 2.5-2 .5-2.5 2.5-.5-2-2.5-2.5 2-.5 2.5-2.5z"/>
+</svg>

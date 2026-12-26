@@ -1,14 +1,21 @@
 {
   "manifest_version": 3,
   "name": "BrowserIQ",
-  "version": "0.1.0",
-  "description": "Search your Edge favorites on this device. Optionally keep a copy in your OneDrive so Microsoft 365 Copilot can find them.",
+  "version": "1.0.0",
+  "description": "Search your Edge favorites on this device. Optionally keep a copy in OneDrive so Microsoft 365 Copilot can find them.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": ["bookmarks", "storage", "offscreen"],
   "background": { "service_worker": "background.js", "type": "module" },
-  "options_ui": { "page": "sync.html", "open_in_tab": true },
+  "options_ui": { "page": "settings.html", "open_in_tab": true },
   "action": {
-    "default_title": "Search favorites with BrowserIQ",
-    "default_popup": "popup.html"
+    "default_title": "BrowserIQ",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
   },
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"

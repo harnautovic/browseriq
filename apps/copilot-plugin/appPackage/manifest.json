@@ -18,14 +18,14 @@
     "full": "BrowserIQ for Microsoft Edge favorites"
   },
   "description": {
-    "short": "Find your saved Edge favorites from the copy BrowserIQ keeps in your OneDrive.",
+    "short": "Find your Edge favorites from the copy BrowserIQ keeps in your OneDrive.",
     "full": "Ask Copilot to find, look up or list your Microsoft Edge favorites. The BrowserIQ Edge extension keeps a filtered copy of your favorites in a OneDrive folder you choose, and this skill tells Copilot to answer from that file only. No BrowserIQ server is involved: Copilot reads the file with the Microsoft 365 access you already have. BrowserIQ doesn't copy browsing history, passwords or cookies."
   },
-  "accentColor": "#00776D",
+  "accentColor": "#DADFF1",
   "validDomains": [],
   "agentSkills": [
     {
-      "folder": "skills/edge-favorites"
+      "folder": "skills/browseriq-favorites"
     }
   ]
 }

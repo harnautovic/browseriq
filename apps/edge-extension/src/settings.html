@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BrowserIQ Settings</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body class="page">
+    <div class="window">
+      <header class="titlebar">
+        <span class="logo" aria-hidden="true"><!--logo--></span>
+        <h1 class="wordmark">Browser<span>IQ</span></h1>
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <span class="subtitle">Settings</span>
+      </header>
+      <main>
+        <p class="lead">Find your Edge favorites from Microsoft 365 Copilot Chat. BrowserIQ keeps a copy in a
+          OneDrive folder you choose, and Copilot reads it only when you ask about your favorites.</p>
+
+        <section class="panel" aria-labelledby="copy-title">
+          <h2 id="copy-title"><span class="num" aria-hidden="true">1</span>Copilot copy in OneDrive</h2>
+          <fieldset id="controls" disabled>
+            <div class="state" id="copy-state" data-state="off">
+              <span class="led" aria-hidden="true"></span>
+              <p id="state" role="status"></p>
+            </div>
+            <div class="row">
+              <button id="choose" type="button" hidden>Choose OneDrive folder</button>
+              <button id="now" type="button" hidden>Update now</button>
+              <button class="silver danger" id="stop" type="button" hidden>Stop and delete the copy</button>
+            </div>
+          </fieldset>
+          <p role="alert" id="error"></p>
+          <details open>
+            <summary>Before you start</summary>
+            <ul>
+              <li>Choose or create a folder inside OneDrive, for example
+                <b>OneDrive - Microsoft › Documents › BrowserIQ</b>. BrowserIQ can't check where the folder is.</li>
+              <li>When Edge asks, let BrowserIQ edit files in that folder.</li>
+              <li>After Edge restarts, BrowserIQ may show a <b>!</b> on its icon. Come back here and choose
+                <b>Resume syncing</b>.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>What the copy contains</summary>
+            <ul>
+              <li>The title, link and folder of each favorite, except favorites in folders you untick below.</li>
+              <li>Parts of links that look like passwords or sign-in tokens are removed.</li>
+              <li>The file is called <b>BrowserIQ Favorites.md</b>. OneDrive stores and protects it like your other
+                files. Anyone you share the folder with can read it.</li>
+              <li>BrowserIQ itself sends nothing over the internet. OneDrive uploads the file, and Copilot reads it
+                when you ask about your favorites.</li>
+              <li>Stopping deletes the file. OneDrive keeps deleted files in its recycle bin for a while.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="ask-title">
+          <h2 id="ask-title"><span class="num" aria-hidden="true">2</span>Add BrowserIQ to Copilot</h2>
+          <ol class="steps">
+            <li>Choose <b>Save skill file</b>. Edge saves <b>SKILL.md</b>, usually to your Downloads folder.</li>
+            <li>In Copilot, open <b>Agents</b> › <b>More agents</b>, choose <b>Add</b> › <b>Upload skill</b> and pick
+              that file. Leave <b>Let Copilot use this skill automatically</b> on.</li>
+            <li>Ask in ordinary Copilot Chat, for example <b>Find my favorites about expense reports</b>.</li>
+          </ol>
+          <p class="hint">Skills need a Microsoft 365 Copilot licence. If Copilot doesn't find your favorites, type
+            <b>/</b> and choose <b>BrowserIQ Favorites.md</b>.</p>
+          <div class="row">
+            <a class="button" id="skill" href="skill/SKILL.md" download="SKILL.md">Save skill file</a>
+            <a class="button silver" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer">Open Copilot Chat</a>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="folders-title">
+          <h2 id="folders-title"><span class="num" aria-hidden="true">3</span>Folders BrowserIQ can use</h2>
+          <p>Untick a folder to leave it and all its subfolders out of searches and the Copilot copy.</p>
+          <div id="folders" role="group" aria-labelledby="folders-title"></div>
+          <p role="alert" id="folder-error"></p>
+        </section>
+      </main>
+      <footer class="statusbar">
+        <span>BrowserIQ <span id="version"></span> · First version tested with Microsoft Edge 159 on Windows 11 and
+          OneDrive for work or school.</span>
+        <span class="best">BEST VIEWED IN EDGE</span>
+      </footer>
+    </div>
+  </body>
+</html>

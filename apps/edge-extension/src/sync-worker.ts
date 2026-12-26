@@ -86,7 +86,7 @@ async function sync() {
   await chrome.action.setBadgeText({ text: next.state === "synced" ? "" : "!" });
 }
 
-chrome.action.setBadgeBackgroundColor({ color: "#a31733" }).catch(() => {});
+chrome.action.setBadgeBackgroundColor({ color: "#c0136f" }).catch(() => {});
 chrome.bookmarks.onCreated.addListener(schedule);
 chrome.bookmarks.onRemoved.addListener(schedule);
 chrome.bookmarks.onChanged.addListener(schedule);
@@ -97,7 +97,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && "excludedIds" in changes) schedule();
 });
 chrome.runtime.onStartup.addListener(() => void run());
-chrome.runtime.onInstalled.addListener(() => void run());
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  void run();
+  // Opens setup once so new users see how to connect Copilot.
+  if (reason === chrome.runtime.OnInstalledReason.INSTALL) chrome.runtime.openOptionsPage().catch(() => {});
+});
 chrome.runtime.onMessage.addListener((message: Partial<WorkerRequest> | undefined, sender, respond) => {
   if (sender.id !== chrome.runtime.id || message?.target !== "worker" || message.type !== "sync-now") return;
   void run().then(readSync).then(respond, () => respond(undefined));

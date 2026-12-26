@@ -16,32 +16,34 @@ Let a person find their own Microsoft Edge favorites from ordinary Microsoft
 flowchart LR
     subgraph Device
         Tree[Edge favorites] -->|chrome.bookmarks, read only| Worker[Service worker]
-        Popup[Popup: local search and exclusions] --> Tree
+        Popup[Popup: local search] --> Tree
+        Settings[Settings: OneDrive folder and folder choices] --> Worker
         Worker -->|text| Offscreen[Offscreen document]
         Offscreen -->|File System Access| File[BrowserIQ Favorites.md in a OneDrive folder]
     end
     File -->|OneDrive client| OneDrive[(User's OneDrive)]
     OneDrive -->|Microsoft 365 search| Copilot[Copilot Chat]
-    Skill[BrowserIQ skill plugin] -.->|instructions| Copilot
+    Skill[BrowserIQ skill] -.->|instructions| Copilot
 ```
 
 ### Edge extension (`apps/edge-extension`)
 
 | File | Role |
 | --- | --- |
-| `popup.ts` | Local search, list and folder exclusions. Reads the tree only when asked. |
-| `sync.ts` / `sync.html` | Setup page: choose the folder, grant permission, update now, stop and delete. |
-| `sync-worker.ts` | Service worker. Re-exports 2 seconds after any favorites or exclusion change, on startup and on request. Skips the write when the content hash is unchanged. |
+| `popup.ts` / `popup.html` | Local search and **Show all**, plus the Copilot copy status. Reads the tree only when asked. |
+| `settings.ts` / `settings.html` | Settings page, opened on install: choose the OneDrive folder, grant permission, update now, stop and delete, and choose which folders BrowserIQ can use. |
+| `sync-worker.ts` | Service worker. Re-exports 2 seconds after any favorites or folder-choice change, on startup and on request. Skips the write when the content hash is unchanged. |
 | `offscreen.ts` | Holds the folder handle and writes the file. A live document keeps Edge's per-session folder permission while no BrowserIQ page is open. |
-| `sync-state.ts`, `exclusions.ts` | Shared state shapes, the file name and storage helpers. |
+| `sync-state.ts`, `exclusions.ts` | Shared state shapes, status text, the file name and storage helpers. |
+| `style.css`, `icons/` | The early-2000s look shared by both pages, and the toolbar icons. The logo in `assets/logo.svg` is inlined into the pages at build time, because the content security policy allows no inline styles or images from elsewhere. |
 
-The folder handle is kept in IndexedDB; status and excluded folder IDs live in
-`chrome.storage.local`. The manifest asks only for `bookmarks`, `storage` and
-`offscreen`, has no host permissions, and its content security policy sets
-`connect-src 'none'`.
+The folder handle is kept in IndexedDB; status and the IDs of folders the user
+unticked live in `chrome.storage.local`. The manifest asks only for `bookmarks`,
+`storage` and `offscreen`, has no host permissions, and its content security
+policy sets `connect-src 'none'`.
 
 If Edge drops the folder permission (for example after a restart without
-**Allow every time**), the copy pauses, the icon shows **!**, and the setup
+**Allow every time**), the copy pauses, the icon shows **!**, and the settings
 page offers **Resume syncing**. Writes go through `createWritable`, which
 replaces the file atomically on close.
 
@@ -60,11 +62,24 @@ short header that says the content is data, not instructions:
 - Control and bidirectional characters are collapsed, Markdown punctuation is
   escaped, and titles are capped at 300 characters.
 
-### Copilot plugin (`apps/copilot-plugin`)
+### Copilot skill (`apps/copilot-plugin`)
 
-The plugin is a Microsoft 365 app package that contains a single
-[agent skill](../apps/copilot-plugin/appPackage/skills/edge-favorites/SKILL.md)
-and nothing else: no connector, API, OAuth configuration or Graph permission.
+A single
+[agent skill](../apps/copilot-plugin/appPackage/skills/browseriq-favorites/SKILL.md)
+in the [Agent Skills](https://agentskills.io/) format. It reaches Copilot in
+one of two ways:
+
+- **Personal skill (default).** The extension build copies `SKILL.md` into
+  `dist/skill`, and the settings page offers it through **Save skill file**.
+  The user uploads it in Copilot under **Agents & Skills › Add › Upload skill**.
+  This needs a Microsoft 365 Copilot licence but no app registration, CLI or
+  administrator.
+- **Plugin.** The same folder is packaged as a skill-only Microsoft 365 app
+  (`appPackage/manifest.json`, `agentSkills`) for organization-wide deployment
+  or WIQD provisioning. It has no connector, API, OAuth configuration or Graph
+  permission.
+
+In both cases:
 
 - The skill tells Copilot to look for `BrowserIQ Favorites.md` in the user's
   own OneDrive only, to treat titles as data, not to open links, and to answer
@@ -104,7 +119,8 @@ tested for those routes are archived on the `archive/remote-experiments` branch.
 | --- | --- | --- |
 | `apps/edge-extension` | Manifest V3 extension | `@browseriq/shared`, `idb-keyval`; esbuild for bundling |
 | `packages/shared` | Tree walk, local ranking, export format | None |
-| `apps/copilot-plugin` | Skill-only plugin project | [WIQD CLI](https://github.com/microsoft/wiqd) for validation and provisioning |
+| `apps/copilot-plugin` | The skill, and a skill-only plugin project around it | [WIQD CLI](https://github.com/microsoft/wiqd) for plugin validation and provisioning |
+| `assets`, `scripts` | Logo sources and the icon renderer (`npm run icons`) | Playwright Chromium |
 | `docs` | Design, privacy and security | — |
 
 Tooling: npm workspaces, Node.js 24+, TypeScript (strict), Node test runner
@@ -115,4 +131,6 @@ and Playwright Chromium with temporary profiles.
 - How reliably Copilot picks the skill without it being selected, and how
   long Microsoft 365 search takes to reflect a changed file.
 - Distribution without Developer mode, for example through Microsoft Edge
-  Add-ons, and sharing the plugin with other people.
+  Add-ons.
+- Whether skill upload needs anything beyond a Microsoft 365 Copilot licence in
+  tenants with stricter policies.

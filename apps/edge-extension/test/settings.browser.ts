@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import test from "node:test";
 import { chromium } from "playwright";
@@ -27,7 +28,12 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
     window.showDirectoryPicker = async () =>
       (await navigator.storage.getDirectory()).getDirectoryHandle("OneDrive", { create: true });
   });
-  await page.goto(`chrome-extension://${id}/sync.html`);
+  await page.goto(`chrome-extension://${id}/settings.html`);
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#skill")]);
+  assert.equal(download.suggestedFilename(), "SKILL.md");
+  const skill = resolve("apps", "copilot-plugin", "appPackage", "skills", "browseriq-favorites", "SKILL.md");
+  assert.equal(await readFile(await download.path(), "utf8"), await readFile(skill, "utf8"));
 
   const privateId = await page.evaluate(async () => {
     const work = await chrome.bookmarks.create({ title: "Work" });
@@ -47,10 +53,13 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
     }
   });
   const status = () => page.evaluate(async () => (await chrome.storage.local.get("sync")).sync);
+  const led = () => page.locator("#copy-state").getAttribute("data-state");
 
   assert.equal(await page.getByRole("status").textContent(), "Off. Copilot can't see your favorites.");
+  assert.equal(await led(), "off");
   await page.getByRole("button", { name: "Choose OneDrive folder" }).click();
   await page.getByRole("status").getByText(/^On\. 2 favorites in “OneDrive”, updated /).waitFor();
+  assert.equal(await led(), "on");
   let text = await file();
   assert.ok(text.includes("\nFavorites: 2\n"));
   assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Other bookmarks / Work"));
@@ -79,6 +88,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
 
   await page.evaluate(() => chrome.storage.local.set({ excludedIds: "corrupt" }));
   await page.getByRole("status").getByText("Couldn't update the copy in “OneDrive”.").waitFor();
+  assert.equal(await led(), "warn");
   assert.equal(await file(), text, "corrupt exclusions never overwrite the copy");
   await page.evaluate(() => chrome.storage.local.remove("excludedIds"));
   await page.getByRole("button", { name: "Update now" }).click();
@@ -86,13 +96,15 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
-  await popup.getByText(/^On\. 3 favorites in “OneDrive”/).waitFor();
-  assert.equal(await popup.locator("#scope").textContent(), "Copy in OneDrive");
+  await popup.locator("#copy").getByText("Copilot copy is on · 3 favorites", { exact: true }).waitFor();
+  assert.equal(await popup.locator("#copy-state").getAttribute("data-state"), "on");
+  assert.equal(await popup.locator("#settings").textContent(), "Settings");
   await popup.close();
 
   await page.getByRole("button", { name: "Stop and delete the copy" }).click();
   await page.getByRole("button", { name: "Choose OneDrive folder" }).waitFor();
   assert.equal(await file(), "");
+  assert.equal(await led(), "off");
   assert.deepEqual(await page.evaluate(async () => ({
     keys: Object.keys(await chrome.storage.local.get(null)),
     offscreen: (await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT] })).length,

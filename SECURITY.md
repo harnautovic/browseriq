@@ -13,4 +13,4 @@ before public release.
 Include the affected version, browser version, impact and minimal reproduction
 using synthetic favorites. Never attach real bookmarks, tokens, profile files,
 tenant details or unredacted logs. If you suspect misuse, choose **Stop and
-delete the copy** in BrowserIQ's setup page, then remove the extension.
+delete the copy** in BrowserIQ's settings, then remove the extension.

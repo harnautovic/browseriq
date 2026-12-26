@@ -1,5 +1,10 @@
 # BrowserIQ Copilot plugin
 
+Most people don't need this: upload the skill instead (see
+[Try it](../../README.md#try-it)). Use the plugin to deploy BrowserIQ to an
+organization through the Microsoft 365 admin center, or to test the skill as a
+packaged app.
+
 A skill-only Microsoft 365 Copilot plugin for BrowserIQ's OneDrive copy. It has
 no server, connector, declarative agent or Microsoft Graph permission. The Edge
 extension writes `BrowserIQ Favorites.md` to a OneDrive folder the user picks,
@@ -9,7 +14,7 @@ the access the user already has.
 | Path | Contents |
 | --- | --- |
 | `appPackage/manifest.json` | App manifest. Registers the skill in `agentSkills`. |
-| `appPackage/skills/edge-favorites/SKILL.md` | Instructions Copilot loads when someone asks about their favorites. |
+| `appPackage/skills/browseriq-favorites/SKILL.md` | Instructions Copilot loads when someone asks about their favorites. The extension build also ships this file for **Save skill file**. |
 | `m365agents.yml`, `m365agents.local.yml` | Provisioning steps for the `dev` and `local` environments. |
 
 ## Try it yourself

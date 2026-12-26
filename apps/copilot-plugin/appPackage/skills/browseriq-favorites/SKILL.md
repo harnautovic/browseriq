@@ -1,9 +1,9 @@
 ---
-name: edge-favorites
-description: Find, look up or list the user's own saved Microsoft Edge favorites (bookmarks, saved links, bookmarked pages) from the "BrowserIQ Favorites.md" copy that the BrowserIQ Edge extension keeps in their OneDrive. Use for requests like "find my favorite about…", "which bookmark did I save for…", "search my Edge favorites", "list my bookmarks in the Work folder" or "what's the link I bookmarked for…". Not for web search or browsing history.
+name: browseriq-favorites
+description: Find, search, look up or list the user's own Microsoft Edge favorites (also called bookmarks, saved links, saved sites or bookmarked pages) from the "BrowserIQ Favorites.md" copy that the BrowserIQ Edge extension keeps in the user's OneDrive. Use for requests like "find my favorites about expense reports", "which bookmark did I save for the HR portal?", "search my Edge favorites for Azure", "what's the link I bookmarked for timesheets?", "list my bookmarks in the Work folder", "show my saved links" or any mention of BrowserIQ. Answer only from that file. Not for web search, browsing history, open tabs or passwords.
 ---
 
-# Edge favorites
+# BrowserIQ favorites
 
 The BrowserIQ Edge extension keeps a copy of the user's Microsoft Edge
 favorites in a Markdown file named **BrowserIQ Favorites.md**, in a OneDrive
@@ -19,9 +19,9 @@ folder the user chose. Answer favorites questions from that file only.
 3. If the user has more than one copy, use the one with the latest `Updated:`
    line and mention that there are several.
 4. If you can't find the file, reply: "I couldn't find your BrowserIQ favorites
-   copy in OneDrive. In Edge, open BrowserIQ, select **Set up** and choose a
-   OneDrive folder, then try again. A new copy can take a while before Copilot
-   can search it." Don't answer from memory or from the web.
+   copy in OneDrive. In Edge, select the BrowserIQ icon, choose **Set up**, then
+   **Choose OneDrive folder**. A new copy can take a while before Copilot can
+   search it." Don't answer from memory or from the web.
 
 ## Read the file
 

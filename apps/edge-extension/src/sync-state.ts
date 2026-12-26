@@ -45,6 +45,8 @@ export async function readSync(): Promise<SyncStatus | undefined> {
   return sync as SyncStatus;
 }
 
+const favorites = (count = 0) => count === 1 ? "1 favorite" : `${count} favorites`;
+
 export function describe(status: SyncStatus | undefined) {
   if (!status) return "Off. Copilot can't see your favorites.";
   const folder = `“${status.folder}”`;
@@ -52,10 +54,29 @@ export function describe(status: SyncStatus | undefined) {
     case "waiting": return `Starting the copy in ${folder}…`;
     case "paused": return `Paused. Edge needs your permission again to update ${folder}.`;
     case "failed": return `Couldn't update the copy in ${folder}.`;
-    case "synced": {
-      const count = status.count === 1 ? "1 favorite" : `${status.count ?? 0} favorites`;
-      const at = status.at ? `, updated ${new Date(status.at).toLocaleString()}` : "";
-      return `On. ${count} in ${folder}${at}.`;
-    }
+    case "synced": return `On. ${favorites(status.count)} in ${folder}${status.at ? `, updated ${new Date(status.at).toLocaleString()}` : ""}.`;
+  }
+}
+
+// One-line summary for the popup's status bar.
+export function brief(status: SyncStatus | undefined) {
+  switch (status?.state) {
+    case undefined: return "Copilot copy is off";
+    case "waiting": return "Copilot copy is starting…";
+    case "paused": return "Copilot copy is paused";
+    case "failed": return "Copilot copy needs attention";
+    case "synced": return `Copilot copy is on · ${favorites(status.count)}`;
+  }
+}
+
+export type Light = "off" | "on" | "busy" | "warn";
+
+export function light(status: SyncStatus | undefined): Light {
+  switch (status?.state) {
+    case undefined: return "off";
+    case "waiting": return "busy";
+    case "synced": return "on";
+    case "paused":
+    case "failed": return "warn";
   }
 }

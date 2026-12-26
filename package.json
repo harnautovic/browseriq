@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && npm run build -w @browseriq/edge-extension",
     "test": "node --test apps/*/test/*.test.ts",
-    "test:browser": "node --test apps/*/test/*.browser.ts"
+    "test:browser": "node --test apps/*/test/*.browser.ts",
+    "icons": "node scripts/render-icons.ts"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.32",

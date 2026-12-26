@@ -13,7 +13,7 @@ rests on three things:
 | --- | --- | --- |
 | Full favorites tree | Edge profile on the device | Edge and the operating system account |
 | Filtered copy | `BrowserIQ Favorites.md` in the chosen folder, then OneDrive | File system permissions, OneDrive and Microsoft 365 access control |
-| Skill instructions | Plugin package in Microsoft 365 | Microsoft 365 app catalog |
+| Skill instructions | The user's personal skills in Copilot, or a plugin package | Microsoft 365 Copilot and, for plugins, the Microsoft 365 app catalog |
 
 ## Controls
 
@@ -35,7 +35,7 @@ than prompting in the background.
   `credential`, `session`, `saml`, `jwt`, `api-key` or `auth`, and the exact
   names `sig`, `key`, `code`, `sid` and `ticket`.
 - Fragments that contain `=` are removed.
-- Excluded folders are removed with all their subfolders.
+- Folders the user unticks in settings are removed with all their subfolders.
 
 The filter is a heuristic, not a guarantee: a secret in a path or under an
 unusual parameter name stays in the copy.
@@ -57,7 +57,7 @@ file as plain text.
 | --- | --- | --- |
 | A link carries a session token | Parameter and fragment stripping | Secrets in paths or unusual names |
 | A malicious title tries to steer Copilot | Escaping, length cap, data-only instructions | Copilot may still be influenced |
-| The user picks a local or shared folder | The setup page asks for a OneDrive folder; the status shows the folder name | BrowserIQ can't verify the folder's location or sharing |
+| The user picks a local or shared folder | The settings page asks for a OneDrive folder; the status shows the folder name | BrowserIQ can't verify the folder's location or sharing |
 | Someone shares a file with the same name to the user | The skill tells Copilot to use only the user's own OneDrive file | Copilot's file choice isn't enforced by BrowserIQ |
 | Stale data after deletion | **Stop and delete the copy** removes the file | OneDrive recycle bin, retention policies and Copilot history |
 | Compromised extension update | Unpacked builds from reviewed source; minimal dependencies | Anyone who can change the loaded folder can change the extension |
