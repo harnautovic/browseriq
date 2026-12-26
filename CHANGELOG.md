@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 — 2026-12-26
+
+- **Save BrowserIQ plugin** replaces **Save skill file**. It saves
+  `BrowserIQ.zip`, a Microsoft 365 app package with the BrowserIQ name, logo
+  and skill. Upload it under **Plugins › Add › Upload**. In testing, Copilot
+  Chat accepted it but listed it by its skill name, `browseriq`, without the
+  logo.
+- Skill renamed from `browseriq-favorites` to `browseriq`; its instructions are
+  unchanged. Delete the old skill in Copilot before uploading the plugin.
+- If Copilot won't take the plugin, the settings page still offers the bare
+  `SKILL.md`.
+- The extension build now creates `dist/copilot/BrowserIQ.zip` and
+  `dist/copilot/SKILL.md` (previously `dist/skill/SKILL.md`), and the settings
+  test unzips and checks the package.
+
 ## 1.0.0 — 2026-12-26
 
 First version of BrowserIQ: an Edge extension that keeps a filtered copy of

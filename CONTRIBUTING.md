@@ -34,8 +34,10 @@ regenerate the extension icons and the plugin's `color.png` and `outline.png`
     reading only on request, search, **Show all**, and folder choices on the
     settings page that persist and apply to the popup.
   - The settings test replaces the native folder picker with an
-    origin-private folder. It checks that **Save skill file** downloads the
-    skill, the filtered file, skipped rewrites when nothing changed, updates
+    origin-private folder. It checks that **Save BrowserIQ plugin** downloads
+    a valid `BrowserIQ.zip` (manifest, icons and skill, matching the sources)
+    and that the skill-file link downloads the same `SKILL.md`. It also covers
+    the filtered file, skipped rewrites when nothing changed, updates
     after favorite and folder changes, that corrupt settings never overwrite
     the copy, the status light in the popup and settings, and that stopping
     deletes the file and clears all state. It fails on any network request.
@@ -62,17 +64,24 @@ nested folder.
 
 ## Copilot skill and plugin
 
-The skill lives in `apps/copilot-plugin/appPackage/skills/browseriq-favorites`.
-The extension build copies it to `dist/skill/SKILL.md`, and the settings test
-checks that **Save skill file** downloads exactly that file. To try a skill
-change, upload the new `SKILL.md` in Copilot (**Agents & Skills › Add › Upload
-skill**) and test it with a file of synthetic favorites.
+The skill lives in `apps/copilot-plugin/appPackage/skills/browseriq`. Its
+`name` must be lowercase letters, digits and hyphens, and match the folder;
+people see the manifest's `name.short` (BrowserIQ) and icons instead.
 
-The optional plugin is validated and provisioned with the
+The extension build packages `apps/copilot-plugin/appPackage` as
+`dist/copilot/BrowserIQ.zip`: the manifest with a fixed app ID (`PLUGIN_ID` in
+`apps/edge-extension/build.mjs`) and no environment suffix, the two icons and
+the skill. It also copies the skill to `dist/copilot/SKILL.md`. The settings
+test unzips the download and compares it with the sources. To try a change,
+upload the new `BrowserIQ.zip` in Copilot (**Plugins › Add › Upload**) and
+test it with a file of synthetic favorites.
+
+The same project is validated and provisioned with the
 [WIQD CLI](https://github.com/microsoft/wiqd); see the
 [plugin README](apps/copilot-plugin/README.md). Increase `version` in
-`apps/copilot-plugin/appPackage/manifest.json` before provisioning again; it
-must not start with `0`. Source validation doesn't check `SKILL.md`.
+`apps/copilot-plugin/appPackage/manifest.json` before uploading or
+provisioning again; it must not start with `0`. Source validation doesn't
+check `SKILL.md`.
 
 ## Rules
 
@@ -83,7 +92,9 @@ must not start with `0`. Source validation doesn't check `SKILL.md`.
 - CI needs no cloud credentials and must not provision anything.
 - Never include exports, personal URLs, tenant identifiers, access tokens or
   real screenshots in changes, issues or reports.
-- Don't commit `env/.env.*` files, generated plugin packages or app IDs.
+- Don't commit `env/.env.*` files, generated plugin packages or app IDs that
+  WIQD provisions. The fixed `PLUGIN_ID` of the downloadable package in
+  `apps/edge-extension/build.mjs` is intentional.
   Git ignore rules don't protect files that are already tracked.
 - Before publishing source, review `git ls-files --cached --others --exclude-standard`
   and the staged diff. Check the Git author and committer identities before

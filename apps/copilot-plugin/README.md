@@ -1,9 +1,9 @@
 # BrowserIQ Copilot plugin
 
-Most people don't need this: upload the skill instead (see
-[Try it](../../README.md#try-it)). Use the plugin to deploy BrowserIQ to an
-organization through the Microsoft 365 admin center, or to test the skill as a
-packaged app.
+Most people don't need to work with this folder: the Edge extension's settings
+page saves it as `BrowserIQ.zip`, ready to upload in Copilot (see
+[Try it](../../README.md#try-it)). Use the steps below to deploy BrowserIQ to
+an organization or to test changes as a provisioned app.
 
 A skill-only Microsoft 365 Copilot plugin for BrowserIQ's OneDrive copy. It has
 no server, connector, declarative agent or Microsoft Graph permission. The Edge
@@ -13,9 +13,14 @@ the access the user already has.
 
 | Path | Contents |
 | --- | --- |
-| `appPackage/manifest.json` | App manifest. Registers the skill in `agentSkills`. |
-| `appPackage/skills/browseriq-favorites/SKILL.md` | Instructions Copilot loads when someone asks about their favorites. The extension build also ships this file for **Save skill file**. |
+| `appPackage/manifest.json` | App manifest: the name BrowserIQ, the description, and the skill in `agentSkills`. |
+| `appPackage/color.png`, `appPackage/outline.png` | BrowserIQ logo, 192 × 192 and 32 × 32 pixels. |
+| `appPackage/skills/browseriq/SKILL.md` | Instructions Copilot loads when someone asks about their favorites. |
 | `m365agents.yml`, `m365agents.local.yml` | Provisioning steps for the `dev` and `local` environments. |
+
+The extension build (`apps/edge-extension/build.mjs`) turns `appPackage` into
+`BrowserIQ.zip` with a fixed app ID and no environment suffix. WIQD provisioning
+uses its own app ID for each environment instead.
 
 ## Try it yourself
 

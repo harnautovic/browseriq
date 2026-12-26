@@ -2,7 +2,29 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import test from "node:test";
+import { crc32, inflateRawSync } from "node:zlib";
 import { chromium } from "playwright";
+
+/** Reads a ZIP through its central directory, checking each entry's local header, size and CRC. */
+function unzip(zip: Buffer) {
+  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  assert.ok(end >= 0, "ZIP has an end-of-central-directory record");
+  const files = new Map<string, Buffer>();
+  let at = zip.readUInt32LE(end + 16);
+  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
+    assert.equal(zip.readUInt32LE(at), 0x02014b50);
+    const nameLength = zip.readUInt16LE(at + 28);
+    const local = zip.readUInt32LE(at + 42);
+    assert.equal(zip.readUInt32LE(local), 0x04034b50);
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const data = inflateRawSync(zip.subarray(start, start + zip.readUInt32LE(at + 20)));
+    assert.equal(data.length, zip.readUInt32LE(at + 24));
+    assert.equal(crc32(data), zip.readUInt32LE(at + 16));
+    files.set(zip.toString("utf8", at + 46, at + 46 + nameLength), data);
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  return files;
+}
 
 test("OneDrive copy writes filtered favorites, follows changes, fails closed and deletes on stop", async t => {
   const dist = resolve("apps", "edge-extension", "dist");
@@ -30,10 +52,21 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   });
   await page.goto(`chrome-extension://${id}/settings.html`);
 
-  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#skill")]);
-  assert.equal(download.suggestedFilename(), "SKILL.md");
-  const skill = resolve("apps", "copilot-plugin", "appPackage", "skills", "browseriq-favorites", "SKILL.md");
-  assert.equal(await readFile(await download.path(), "utf8"), await readFile(skill, "utf8"));
+  const [plugin] = await Promise.all([page.waitForEvent("download"), page.click("#plugin")]);
+  assert.equal(plugin.suggestedFilename(), "BrowserIQ.zip");
+  const packaged = unzip(await readFile(await plugin.path()));
+  const skillPath = "skills/browseriq/SKILL.md";
+  assert.deepEqual([...packaged.keys()].sort(), ["color.png", "manifest.json", "outline.png", skillPath]);
+  const manifest = JSON.parse(packaged.get("manifest.json")!.toString("utf8"));
+  assert.equal(manifest.name.short, "BrowserIQ");
+  assert.match(manifest.id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  assert.deepEqual(manifest.agentSkills, [{ folder: "skills/browseriq" }]);
+  for (const name of ["color.png", "outline.png", skillPath]) {
+    assert.deepEqual(packaged.get(name), await readFile(resolve("apps", "copilot-plugin", "appPackage", name)), name);
+  }
+  const [skill] = await Promise.all([page.waitForEvent("download"), page.click("#skill")]);
+  assert.equal(skill.suggestedFilename(), "SKILL.md");
+  assert.deepEqual(await readFile(await skill.path()), packaged.get(skillPath));
 
   const privateId = await page.evaluate(async () => {
     const work = await chrome.bookmarks.create({ title: "Work" });

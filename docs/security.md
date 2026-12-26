@@ -13,7 +13,7 @@ rests on three things:
 | --- | --- | --- |
 | Full favorites tree | Edge profile on the device | Edge and the operating system account |
 | Filtered copy | `BrowserIQ Favorites.md` in the chosen folder, then OneDrive | File system permissions, OneDrive and Microsoft 365 access control |
-| Skill instructions | The user's personal skills in Copilot, or a plugin package | Microsoft 365 Copilot and, for plugins, the Microsoft 365 app catalog |
+| Skill instructions | The user's uploaded BrowserIQ plugin or personal skill in Copilot, or an organization-deployed plugin | Microsoft 365 Copilot and, for organization deployment, the Microsoft 365 admin center |
 
 ## Controls
 

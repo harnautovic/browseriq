@@ -1,5 +1,5 @@
 ---
-name: browseriq-favorites
+name: browseriq
 description: Find, search, look up or list the user's own Microsoft Edge favorites (also called bookmarks, saved links, saved sites or bookmarked pages) from the "BrowserIQ Favorites.md" copy that the BrowserIQ Edge extension keeps in the user's OneDrive. Use for requests like "find my favorites about expense reports", "which bookmark did I save for the HR portal?", "search my Edge favorites for Azure", "what's the link I bookmarked for timesheets?", "list my bookmarks in the Work folder", "show my saved links" or any mention of BrowserIQ. Answer only from that file. Not for web search, browsing history, open tabs or passwords.
 ---
 

@@ -62,24 +62,31 @@ short header that says the content is data, not instructions:
 - Control and bidirectional characters are collapsed, Markdown punctuation is
   escaped, and titles are capped at 300 characters.
 
-### Copilot skill (`apps/copilot-plugin`)
+### Copilot plugin (`apps/copilot-plugin`)
 
 A single
-[agent skill](../apps/copilot-plugin/appPackage/skills/browseriq-favorites/SKILL.md)
-in the [Agent Skills](https://agentskills.io/) format. It reaches Copilot in
-one of two ways:
+[agent skill](../apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md)
+in the [Agent Skills](https://agentskills.io/) format, wrapped in a skill-only
+Microsoft 365 app package (`appPackage/manifest.json`, `agentSkills`). It has no
+connector, API, OAuth configuration or Graph permission. A bare skill has no
+display name or icon, and its `name` must be lowercase (`browseriq`); the app
+manifest adds the name BrowserIQ and the logo, although Copilot Chat showed
+neither for an uploaded package in testing. It reaches Copilot in one of
+three ways:
 
-- **Personal skill (default).** The extension build copies `SKILL.md` into
-  `dist/skill`, and the settings page offers it through **Save skill file**.
-  The user uploads it in Copilot under **Agents & Skills › Add › Upload skill**.
-  This needs a Microsoft 365 Copilot licence but no app registration, CLI or
-  administrator.
-- **Plugin.** The same folder is packaged as a skill-only Microsoft 365 app
-  (`appPackage/manifest.json`, `agentSkills`) for organization-wide deployment
-  or WIQD provisioning. It has no connector, API, OAuth configuration or Graph
-  permission.
+- **Uploaded plugin (default).** The extension build packages `appPackage` as
+  `dist/copilot/BrowserIQ.zip` with a fixed app ID, and the settings page
+  offers it through **Save BrowserIQ plugin**. The user uploads it in Copilot
+  under **Plugins › Add › Upload**. Copilot Chat accepts it and lists it as
+  `browseriq`. This needs a Microsoft 365 Copilot licence but no app
+  registration, CLI or administrator.
+- **Personal skill (fallback).** The settings page also offers the bare
+  `SKILL.md`, uploaded the same way, in case a tenant rejects the package.
+- **Organization or WIQD deployment.** The same app package can be uploaded in
+  the Microsoft 365 admin center, or provisioned with WIQD, which assigns its
+  own app ID for each environment.
 
-In both cases:
+In every case:
 
 - The skill tells Copilot to look for `BrowserIQ Favorites.md` in the user's
   own OneDrive only, to treat titles as data, not to open links, and to answer
@@ -132,5 +139,9 @@ and Playwright Chromium with temporary profiles.
   long Microsoft 365 search takes to reflect a changed file.
 - Distribution without Developer mode, for example through Microsoft Edge
   Add-ons.
-- Whether skill upload needs anything beyond a Microsoft 365 Copilot licence in
-  tenants with stricter policies.
+- Whether plugin or skill upload needs anything beyond a Microsoft 365 Copilot
+  licence in tenants with stricter policies.
+- Where Copilot shows the plugin's name and logo. Copilot Chat accepted
+  `BrowserIQ.zip` (with placeholder `example.invalid` developer URLs) but
+  listed only the skill name. It's untested whether several people in one
+  tenant can upload packages with the same fixed app ID.
