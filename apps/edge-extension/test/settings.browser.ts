@@ -68,7 +68,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(skill.suggestedFilename(), "SKILL.md");
   assert.deepEqual(await readFile(await skill.path()), packaged.get(skillPath));
 
-  const privateId = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     const work = await chrome.bookmarks.create({ title: "Work" });
     await chrome.bookmarks.create({
       parentId: work.id, title: "Expense *reports*", url: "https://contoso.example/expenses?view=mine&access_token=s3cret",
@@ -78,7 +78,6 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
     });
     const hidden = await chrome.bookmarks.create({ title: "Private" });
     await chrome.bookmarks.create({ parentId: hidden.id, title: "Bank", url: "https://bank.example/" });
-    return hidden.id;
   });
   const file = () => page.evaluate(async () => {
     const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("OneDrive");
@@ -95,8 +94,14 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(await page.getByRole("status").textContent(), "Off. BrowserIQ isn't updating a copy.");
   assert.equal(await led(), "off");
   const choose = page.getByRole("button", { name: "Choose OneDrive folder" });
-  const warning = page.getByText(/Untick folders with sensitive favorites/);
+  const warning = page.getByText(/Tick only folders you want in OneDrive/);
   assert.ok(await warning.isVisible());
+  const work = page.getByRole("checkbox", { name: /^OneDrive .*Work$/ });
+  const bank = page.getByRole("checkbox", { name: /^OneDrive .*Private$/ });
+  await bank.waitFor();
+  assert.ok(await choose.isDisabled() && !await work.isChecked() && !await bank.isChecked());
+  await work.check();
+  await bank.check();
   await page.evaluate(async () => {
     const folder = await window.showDirectoryPicker();
     const existing = await folder.getFileHandle("BrowserIQ Favorites.md", { create: true });
@@ -115,38 +120,66 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(await led(), "on");
   let text = await file();
   assert.ok(text.includes("\nFavorites: 2\n"));
-  assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Other bookmarks / Work"));
-  assert.ok(text.includes("- Bank — <https://bank.example/> — Other bookmarks / Private"));
+  assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Work"));
+  assert.ok(text.includes("- Bank — <https://bank.example/> — Private"));
   assert.ok(!text.includes("s3cret"));
   assert.ok(!text.includes("Single-use link") && !text.includes("magic-link"));
+  assert.match(await page.getByRole("status").innerText(), /1 skipped · 1 modified/);
+  await page.getByText("View skipped and modified favorites").click();
+  const details = page.locator("#review-list");
+  await details.getByText(/Skipped: Single-use link/).waitFor();
+  assert.match(await details.innerText(), /Modified: Expense \*reports\* — contoso\.example/);
+  assert.doesNotMatch(await details.innerText(), /s3cret|temporary|https:/);
+  assert.doesNotMatch(JSON.stringify(await status()), /Single-use link|contoso|s3cret/);
 
   const first = await status();
   await page.evaluate(() => chrome.runtime.sendMessage({ target: "worker", type: "sync-now" }));
   assert.deepEqual(await status(), first, "unchanged favorites are not rewritten");
 
-  await page.evaluate(id => chrome.storage.local.set({ excludedIds: [id] }), privateId);
+  await bank.uncheck();
   await page.getByRole("status").getByText(/^On\. 1 favorite in /).waitFor();
   text = await file();
   assert.ok(text.includes("\nFavorites: 1\n") && !text.includes("bank.example"));
+  await page.reload();
+  assert.ok(await work.isChecked() && !await bank.isChecked());
+  assert.ok(await page.getByRole("checkbox", { name: /^Search .*Private$/ }).isChecked());
 
   await page.evaluate(async () => {
     const [match] = await chrome.bookmarks.search({ url: "https://bank.example/" });
     if (match) await chrome.bookmarks.update(match.id, { title: "Bank statements" });
     const [work] = await chrome.bookmarks.search({ title: "Work" });
-    if (work) await chrome.bookmarks.create({ parentId: work.id, title: "Timesheets", url: "https://contoso.example/time" });
+    if (!work) throw new Error("Work folder missing");
+    const child = await chrome.bookmarks.create({ parentId: work.id, title: "New folder" });
+    await chrome.bookmarks.create({ parentId: child.id, title: "New private link", url: "https://new.example/" });
+    await chrome.bookmarks.create({ parentId: work.id, title: "Timesheets", url: "https://contoso.example/time" });
   });
   await page.getByRole("status").getByText(/^On\. 2 favorites in /).waitFor();
   text = await file();
-  assert.ok(text.includes("- Timesheets — <https://contoso.example/time> — Other bookmarks / Work"));
-  assert.ok(!text.includes("bank.example"));
+  assert.ok(text.includes("- Timesheets — <https://contoso.example/time> — Work"));
+  assert.ok(!text.includes("bank.example") && !text.includes("new.example"));
+  const child = page.getByRole("checkbox", { name: /^OneDrive .*Work \/ New folder$/ });
+  assert.ok(!await child.isChecked());
 
-  await page.evaluate(() => chrome.storage.local.set({ excludedIds: "corrupt" }));
-  await page.getByRole("status").getByText("Couldn't update the copy in “OneDrive”.").waitFor();
+  await page.evaluate(async () => {
+    await chrome.storage.local.remove("syncFolderIds");
+    await chrome.runtime.sendMessage({ target: "worker", type: "sync-now" });
+  });
+  await page.getByRole("status").getByText(/^Paused\. Choose OneDrive folders/).waitFor();
   assert.equal(await led(), "warn");
-  assert.equal(await file(), text, "corrupt exclusions never overwrite the copy");
-  await page.evaluate(() => chrome.storage.local.remove("excludedIds"));
-  await page.getByRole("button", { name: "Update now" }).click();
+  const resume = page.getByRole("button", { name: "Resume syncing" });
+  assert.ok(await resume.isDisabled() && !await work.isChecked());
+  await page.evaluate(async () => {
+    await chrome.storage.local.set({ syncFolderIds: "corrupt" });
+    await chrome.runtime.sendMessage({ target: "worker", type: "sync-now" });
+  });
+  assert.equal(await file(), text, "invalid approvals must not overwrite the previous copy");
+  await work.check();
+  await child.check();
+  await page.evaluate(() => chrome.runtime.sendMessage({ target: "worker", type: "sync-now" }));
+  assert.equal(await file(), text, "older installations must confirm before any write");
+  await resume.click();
   await page.getByRole("status").getByText(/^On\. 3 favorites in /).waitFor();
+  assert.ok((await file()).includes("new.example"));
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
@@ -154,6 +187,13 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(await popup.locator("#copy-state").getAttribute("data-state"), "on");
   assert.equal(await popup.locator("#settings").textContent(), "Settings");
   await popup.close();
+
+  await work.uncheck();
+  await page.getByRole("status").getByText(/^On\. 1 favorite in /).waitFor();
+  await child.uncheck();
+  await page.getByRole("status").getByText(/^On\. 0 favorites in /).waitFor();
+  assert.doesNotMatch(await file(), /https:/);
+  assert.ok(await details.isHidden());
 
   await page.getByRole("button", { name: "Stop and delete the copy" }).click();
   await page.getByRole("button", { name: "Choose OneDrive folder" }).waitFor();

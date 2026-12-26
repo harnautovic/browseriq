@@ -69,11 +69,14 @@ test("popup searches only on request; settings folders and onboarding work offli
   await settings.goto(`chrome-extension://${id}/settings.html`);
   const version = await settings.evaluate(() => chrome.runtime.getManifest().version);
   assert.equal(await settings.locator("#version").textContent(), version);
-  const hidden = settings.getByRole("checkbox", { name: /Hidden$/ });
-  const child = settings.getByRole("checkbox", { name: /Hidden \/ Child$/ });
+  const hidden = settings.getByRole("checkbox", { name: /^Search .*Hidden$/ });
+  const child = settings.getByRole("checkbox", { name: /^Search .*Hidden \/ Child$/ });
+  const copy = settings.getByRole("checkbox", { name: /^OneDrive .*Hidden \/ Child$/ });
   assert.ok(await hidden.isChecked() && await child.isChecked() && await child.isEnabled());
+  assert.ok(!await copy.isChecked());
   await hidden.uncheck();
   await child.and(settings.locator("input[disabled]:not(:checked)")).waitFor();
+  assert.ok(await copy.isEnabled() && !await copy.isChecked());
 
   await page.reload();
   await query.fill("Foundry");

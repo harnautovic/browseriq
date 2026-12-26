@@ -20,16 +20,18 @@ flowchart LR
 
 ## Edge extension
 
-- [Bookmarks](../apps/edge-extension/src/bookmarks.ts) walks the tree for both
-  local search and export. Both skip excluded folders. Local results retain
-  the original web URLs; only the copy uses the [export filter](../SECURITY.md#controls).
-- [Settings](../apps/edge-extension/src/settings.ts) saves excluded folder IDs
-  and sync status in `chrome.storage.local`. IndexedDB stores the directory
-  handle, which can't go in `chrome.storage.local`.
+- [Bookmarks](../apps/edge-extension/src/bookmarks.ts) skips excluded subtrees
+  for local search. Export checks the immediate parent ID against the OneDrive
+  selection instead. Only the copy uses the [export filter](../SECURITY.md#controls).
+- [Settings](../apps/edge-extension/src/settings.ts) saves search exclusions,
+  OneDrive approvals and sync status in `chrome.storage.local`. IndexedDB
+  stores the directory handle. The review list is computed on demand from the
+  current tree. Only the counts are saved.
 - The [service worker](../apps/edge-extension/src/sync-worker.ts) checks for
-  changes on startup, install, manual update and two seconds after the last
-  bookmark or folder preference change. It hashes the exported body, not the
-  timestamp, to avoid rewriting an unchanged file.
+  changes on startup, install, manual update, OneDrive selection changes and
+  two seconds after the last bookmark change. A missing or invalid approval
+  list pauses writes for review. An explicitly empty list clears the entries.
+  Hashing the body rather than the timestamp avoids unnecessary writes.
 - The [offscreen document](../apps/edge-extension/src/offscreen.ts) keeps the
   folder handle alive for the session and writes the file with `createWritable`.
   If permission lapses, the toolbar shows **!** and settings offers **Resume syncing**.

@@ -29,18 +29,23 @@ delete the copy** in BrowserIQ's settings, then remove the extension.
 
 ### What the [export filter](apps/edge-extension/src/bookmarks.ts) removes
 
-- Unticked folders and their subfolders, non-HTTP(S) links and URLs with
-  embedded usernames or passwords.
+- Favorites outside explicitly approved OneDrive folders. Approval never
+  extends to subfolders. An earlier setup without approvals pauses for review.
+- Non-HTTP(S) links and URLs with embedded usernames or passwords.
 - Entire favorites with likely private access paths, such as password resets
-  and one-time sign-ins, or paths or fragments that can't be decoded.
+  and one-time sign-ins, recognized Slack webhooks and private calendar feeds,
+  or paths or fragments that can't be decoded.
 - Query parameters with suspicious names or values, and fragments containing
-  `=` or suspicious values. Checks include bearer credentials, JWT-like
-  strings and long opaque values. When a title repeats the exact URL, the
-  filtered URL replaces it.
+  `=` or suspicious values. Checks include Teams meeting passcodes, bearer
+  credentials, JWT-like strings and long opaque values. When a title repeats
+  the exact URL, the filtered URL replaces it.
 
-The filter can miss secrets or break legitimate links. Titles and folder
-names aren't generally scanned for secrets. Exclude sensitive folders before
-syncing. Earlier copies may remain in OneDrive history.
+Recognized SharePoint, OneDrive, Google Docs and GitHub commit identifiers
+are exempt from the long-value check on specific paths, not across the site.
+BrowserIQ can't tell whether a sharing link grants access. Keep the copy
+private. The filter can miss secrets or break legitimate links. Titles and
+folder names aren't generally scanned for secrets. Earlier copies may remain
+in OneDrive history.
 
 ### Copilot limits
 

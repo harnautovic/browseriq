@@ -93,7 +93,7 @@ async function showCopy() {
     const sync = await readSync();
     copy.textContent = brief(sync);
     copyState.dataset.state = light(sync);
-    settings.textContent = !sync ? "Set up" : sync.state === "paused" || sync.state === "failed" ? "Fix" : "Settings";
+    settings.textContent = !sync ? "Set up" : light(sync) === "warn" ? "Fix" : "Settings";
   } catch {
     copy.textContent = "Couldn't read the Copilot copy settings.";
     copyState.dataset.state = "warn";

@@ -28,8 +28,8 @@ npm run build
 
 1. Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**
    and select `apps/edge-extension/dist`. Keep this folder in place.
-2. BrowserIQ settings open automatically. Under **Folders BrowserIQ can use**,
-   untick folders you don't want searched or copied, including their subfolders.
+2. BrowserIQ settings open automatically. Under **Search**, untick a folder
+   to hide it and its subfolders from local results. This doesn't change OneDrive.
 3. Open BrowserIQ from the Edge toolbar and search by title, site or folder.
    **For local search only, you're done.**
 
@@ -38,14 +38,16 @@ npm run build
 You'll need the OneDrive desktop app and a Microsoft 365 Copilot licence.
 Copilot Chat (Basic) doesn't support skills.
 
-**Before syncing:** The copy includes favorites from **all ticked folders**,
-not just search results. Exclude sensitive folders first. BrowserIQ
-[filters links](SECURITY.md#controls) but can't catch every secret. Anyone
-with access to the file can read it.
+**Nothing syncs by default.** In BrowserIQ settings, tick the folders you
+want under **OneDrive**. Tick subfolders separately. New folders start
+unticked, even inside a selected folder. New favorites saved directly in
+selected folders sync automatically. Choose separately on each device.
 
-1. In BrowserIQ settings, select **Choose OneDrive folder**. Create a new,
-   private folder inside OneDrive just for BrowserIQ and allow editing.
-   BrowserIQ keeps `BrowserIQ Favorites.md` up to date there.
+1. Select **Choose OneDrive folder**. Create a private folder inside OneDrive
+   just for BrowserIQ and allow editing. BrowserIQ keeps `BrowserIQ Favorites.md`
+   up to date there. If an earlier setup is paused, review your selections
+   and choose **Resume syncing** instead. The old copy remains until you
+   resume or delete it.
 2. Choose **Save BrowserIQ plugin**. In Copilot, choose **Plugins › Add › Upload**
    and select `BrowserIQ.zip` **without unzipping it**. This is the plugin,
    not the source ZIP. Chat may show `browseriq` without the logo.
@@ -59,6 +61,11 @@ instead. Remove an older BrowserIQ skill before uploading a replacement.
 
 ## Control what Copilot uses
 
+- The copy includes all eligible favorites in selected folders, not just
+  search results. Some sharing links grant access to whoever has them.
+  BrowserIQ [filters links](SECURITY.md#controls) but can't catch every secret.
+  Choose **View skipped and modified favorites** in settings to see what
+  changed and why. This list stays on your device.
 - The [skill](apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md) asks
   Copilot to act only on a current BrowserIQ lookup or a request about your
   own Edge bookmarks. Opt-outs take priority. A mention or "show more" alone

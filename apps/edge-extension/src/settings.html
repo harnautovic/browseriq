@@ -21,8 +21,15 @@
 
         <section class="panel" aria-labelledby="folders-title">
           <h2 id="folders-title"><span class="num" aria-hidden="true">1</span>Folders BrowserIQ can use</h2>
-          <p>Untick a folder to leave it and all its subfolders out of searches and the Copilot copy.</p>
-          <div id="folders" role="group" aria-labelledby="folders-title"></div>
+          <p><b>Search</b> stays on this device. Untick a folder to hide it and its subfolders from local search.</p>
+          <p><b>OneDrive</b> starts empty. Tick each folder you want to copy, including any subfolders.
+            New favorites in ticked folders sync automatically. New folders don't.</p>
+          <fieldset id="folder-controls" aria-labelledby="folders-title">
+            <div id="folders">
+              <div class="folder-row folder-head"><span>Folder</span><span>Search</span><span>OneDrive</span></div>
+              <div id="folder-rows"></div>
+            </div>
+          </fieldset>
           <p role="alert" id="folder-error"></p>
         </section>
 
@@ -33,9 +40,9 @@
               <span class="led" aria-hidden="true"></span>
               <p id="state" role="status"></p>
             </div>
-            <p id="copy-warning" hidden><b>Before you sync:</b> Untick folders with sensitive favorites above.
-              BrowserIQ copies favorites from all ticked folders, not just search results.
-              It filters links but can't catch every secret. Choose a new, private folder in OneDrive.</p>
+            <p id="copy-warning" hidden><b>Before you sync:</b> Tick only folders you want in OneDrive above.
+              The copy includes sharing links, not just search results. Some links grant access themselves.
+              BrowserIQ can't catch every secret. Use a private OneDrive folder.</p>
             <div class="row">
               <button id="choose" type="button" aria-describedby="copy-warning" disabled hidden>Choose OneDrive folder</button>
               <button id="now" type="button" hidden>Update now</button>
@@ -43,6 +50,11 @@
             </div>
           </fieldset>
           <p role="alert" id="error"></p>
+          <details id="review" hidden>
+            <summary>View skipped and modified favorites</summary>
+            <p class="hint">Current results on this device only. These details aren't added to the copy.</p>
+            <ul id="review-list"></ul>
+          </details>
           <details open>
             <summary>Folder access and privacy</summary>
             <ul>
@@ -57,7 +69,7 @@
           <details>
             <summary>What the copy contains</summary>
             <ul>
-              <li>The title, link and folder of favorites in the folders you leave ticked.</li>
+              <li>Titles, links and selected folder names for favorites directly inside folders ticked under OneDrive.</li>
               <li>BrowserIQ removes suspicious link parameters and skips links that look like private access links.
                 Your originals in Edge don't change.</li>
               <li>The file is called <b>BrowserIQ Favorites.md</b>. OneDrive stores and protects it like your other
@@ -87,7 +99,6 @@
             <a id="skill" href="copilot/SKILL.md" download="SKILL.md">save just the skill file</a> and upload that
             instead.</p>
         </section>
-
       </main>
       <footer class="statusbar">
         <span>BrowserIQ <span id="version"></span> · First version tested with Microsoft Edge 159 on Windows 11 and

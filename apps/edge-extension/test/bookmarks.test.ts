@@ -62,8 +62,11 @@ test("omits malformed, non-web and embedded-credential URLs", () => {
     [{ id: "6", title: "Site", url: "https://example.org/" }]);
 });
 
-test("OneDrive export writes one self-contained line per web favorite and honours exclusions", () => {
-  const exported = exportFavorites(tree, new Set(["a"]));
+test("OneDrive exports only direct children of approved folders, never inferred descendants", () => {
+  assert.equal(exportFavorites(tree, new Set()).count, 0);
+  assert.equal(exportFavorites(tree, new Set(["a"])).count, 0);
+  assert.equal(exportFavorites(tree, new Set(["b"])).body, "- Foundry — <https://hidden.example/> — Private");
+  const exported = exportFavorites(tree, new Set(["c"]));
   assert.equal(exported.count, 3);
   assert.equal(exported.body, [
     "- Learn — <https://example.org/foundry> — Docs",
@@ -76,6 +79,10 @@ test("OneDrive export writes one self-contained line per web favorite and honour
   assert.ok(document.endsWith("— Docs\n"));
 });
 
+function exportWork(nodes: { id: string; title: string; url: string }[]) {
+  return exportFavorites([{ id: "f", title: "Work", children: nodes }], new Set(["f"]));
+}
+
 test("OneDrive export drops secret link parts and neutralises titles", () => {
   const nodes = [
     { id: "1", title: "Line\nbreak <img src=x> [link](https://evil) *bold*",
@@ -86,7 +93,7 @@ test("OneDrive export drops secret link parts and neutralises titles", () => {
     { id: "5", title: "a".repeat(400), url: "javascript:alert(1)" },
     { id: "6", title: "b".repeat(400), url: "https://example.org/long" },
   ];
-  const lines = exportFavorites([{ id: "f", title: "Work", children: nodes }], new Set()).body.split("\n");
+  const lines = exportWork(nodes).body.split("\n");
   assert.deepEqual(lines.slice(0, 3), [
     "- Line break \\<img src=x\\> \\[link\\](https://evil) \\*bold\\* — <https://example.org/a?q=azure#frag> — Work",
     "- Callback — <https://app.example/cb> — Work",
@@ -106,7 +113,9 @@ test("private access paths stay local without changing the original bookmarks", 
     "https://example.org/malformed/%ZZ",
   ];
   const nodes = urls.map((url, i) => ({ id: String(i + 1), title: "Private", url }));
-  assert.deepEqual(exportFavorites(nodes, new Set()), { count: 0, body: "" });
+  const exported = exportWork(nodes);
+  assert.equal(exported.body, "");
+  assert.equal(exported.skipped.length, nodes.length);
   const local = retrieve(nodes, new Set(), "Private");
   assert.deepEqual(local.bookmarks.map(b => b.url), urls);
 });
@@ -116,16 +125,59 @@ test("export filters sensitive values under unfamiliar names but keeps ordinary 
   const office = "https://example.org/Doc.aspx?d=w0123456789abcdef0123456789abcdef&web=1";
   const url = `${doc}?view=mine&custom=0123456789abcdef0123456789abcdef&custom=public&otp=123456#overview`;
   const clean = `${doc}?view=mine&custom=public#overview`;
-  const exported = exportFavorites([
+  const exported = exportWork([
     { id: "1", title: url, url },
     { id: "2", title: "Report", url: "https://example.org/report?ref=Bearer%20temporary&page=2#token%3Dtemporary" },
     { id: "3", title: "Guide", url: "https://example.org/docs/authentication/setup?sort=title#intro" },
     { id: "4", title: "Office", url: `${office}&extra=${"Example7".repeat(4)}#eyJtest.payload.sample` },
-  ], new Set());
+  ]);
   assert.equal(exported.body, [
-    `- ${clean} — <${clean}> — No folder`,
-    "- Report — <https://example.org/report?page=2> — No folder",
-    "- Guide — <https://example.org/docs/authentication/setup?sort=title#intro> — No folder",
-    `- Office — <${office}> — No folder`,
+    `- ${clean} — <${clean}> — Work`,
+    "- Report — <https://example.org/report?page=2> — Work",
+    "- Guide — <https://example.org/docs/authentication/setup?sort=title#intro> — Work",
+    `- Office — <${office}> — Work`,
   ].join("\n"));
+  assert.equal(exported.modified.length, 3);
+  assert.doesNotMatch(exported.modified.join(" "), /https:|temporary|123456/);
+});
+
+test("document and commit IDs survive only on recognized routes; author is not auth", () => {
+  const id = "Example7".repeat(5);
+  const urls = [
+    `https://contoso.sharepoint.com/:w:/s/Team/${id}?e=demo`,
+    `https://contoso-my.sharepoint.com/:x:/g/personal/demo/${id}`,
+    `https://1drv.ms/w/c/abcdef0123456789/${id}?e=demo`,
+    `https://docs.google.com/document/d/${id}/edit`,
+    `https://github.com/example/demo/commit/${"abcdef01".repeat(5)}`,
+    "https://example.org/?author=demo&page=2",
+  ];
+  const exported = exportWork([
+    ...urls.map((url, i) => ({ id: String(i + 1), title: "Document", url })),
+    { id: "7", title: "Filtered", url: `${urls[0]}&auth=temporary&authorization=temporary` },
+    { id: "8", title: "Unknown site", url: `https://docs.google.com.example/document/d/${id}/edit` },
+    { id: "9", title: "Unknown route", url: `https://docs.google.com/other/${id}` },
+  ]);
+  assert.equal(exported.count, 7);
+  for (const url of urls) assert.ok(exported.body.includes(`<${url}>`), url);
+  assert.equal(exported.skipped.length, 2);
+  assert.equal(exported.modified.length, 1);
+  assert.doesNotMatch(exported.body, /temporary/);
+});
+
+test("webhooks and private feeds stay local; Teams passcodes are removed without stripping ordinary p", () => {
+  const webhook = "https://hooks.slack.com/services/T00000000/B00000000/temporary";
+  const exported = exportWork([
+    { id: "1", title: webhook, url: webhook },
+    { id: "2", title: "Calendar", url: "https://calendar.google.com/calendar/ical/demo/private-temporary/basic.ics" },
+    { id: "3", title: "Meeting", url: "https://teams.microsoft.com/meet/1234567890123?p=temporary&view=web" },
+    { id: "4", title: "Page", url: "https://example.org/meet/123?p=2" },
+  ]);
+  assert.equal(exported.body, [
+    "- Meeting — <https://teams.microsoft.com/meet/1234567890123?view=web> — Work",
+    "- Page — <https://example.org/meet/123?p=2> — Work",
+  ].join("\n"));
+  assert.equal(exported.skipped.length, 2);
+  assert.equal(exported.modified.length, 1);
+  assert.doesNotMatch(JSON.stringify(exported), /temporary/);
+  assert.doesNotMatch(favoritesDocument(exported, new Date()), /Slack|Calendar|webhook/);
 });

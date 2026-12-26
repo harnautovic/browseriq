@@ -4,8 +4,8 @@
 
 The popup reads your favorites through
 [`chrome.bookmarks.getTree()`](https://developer.chrome.com/docs/extensions/reference/api/bookmarks)
-only when you search or choose **Show all**, and the settings page reads them
-to list your folders. Typing alone doesn't search. The permission would also
+only when you search or choose **Show all**. Settings reads them to list
+folders and show the local filter review. Typing alone doesn't search. The permission would also
 allow editing; BrowserIQ only reads.
 
 BrowserIQ doesn't read cookies, history, passwords, open tabs or page
@@ -16,9 +16,9 @@ visits that website in a new tab.
 Stored locally:
 
 - In [`chrome.storage.local`](https://developer.chrome.com/docs/extensions/reference/api/storage):
-  the IDs of folders you unticked, and the copy status (a random setup ID,
-  folder name, state, last update time, number of favorites and a hash of the
-  exported text).
+  the folder IDs excluded from search, those approved for OneDrive, and the
+  copy status (a random setup ID, destination folder name, state, last update
+  time, counts and a hash of the exported text).
 - In IndexedDB: the handle to the folder you chose.
 
 The extension doesn't save searches or keep a separate local database of
@@ -26,24 +26,35 @@ favorites. Removing it clears the settings, not the OneDrive file.
 
 ## The Copilot copy
 
-The copy is off by default. Choose a dedicated private folder. Setup stops
-if it already contains `BrowserIQ Favorites.md`. Once enabled, BrowserIQ
-reads your favorites in the background and updates that file when favorites
-or folder choices change. Each entry includes the title, link and folder
-path. Your original favorites in Edge are unchanged.
+The copy is off by default. **Search** and **OneDrive** are independent.
+Each Edge profile starts with no OneDrive folders selected. Only favorites
+directly inside folders you tick under **OneDrive** are eligible. A new
+folder needs its own tick, even if you already selected its parent.
+
+Choose a dedicated private destination. Setup stops if the folder already
+contains `BrowserIQ Favorites.md`. Once enabled, BrowserIQ reads favorites
+in the background. Each copied entry includes the title, link and selected
+folder names. Changes to OneDrive selections update the file automatically.
+Unticking the last folder removes the entries on the next successful write.
+Your original favorites in Edge are unchanged.
 
 It leaves out:
 
-- favorites in unticked folders and their subfolders;
+- favorites in unticked folders, and unticked ancestors' names;
 - links that aren't `http` or `https`, or that contain a user name or password;
 - entire favorites whose link paths look like private access links, such as
-  password resets and one-time sign-ins;
+  password resets, Slack webhooks and private calendar feeds;
 - query parameters with suspicious names or values and fragments that look
   sensitive. A filtered link may no longer work outside Edge.
 
-**Untick sensitive folders before syncing.** The filter can't identify every
-secret in a link, title or folder name. Use a private folder in OneDrive.
-Updating the copy doesn't remove earlier versions kept by OneDrive.
+The filter can't identify every secret in a link, title or folder name.
+Sharing links can grant access themselves. The local review shows skipped
+and modified favorites from selected folders, with reasons. BrowserIQ
+doesn't save the list or include it in the file.
+
+Earlier setups without explicit folder choices pause until you select
+folders and choose **Resume syncing**. Pausing doesn't delete the existing
+copy. Updating it doesn't remove earlier versions kept by OneDrive.
 
 BrowserIQ can't check that the folder you choose is in OneDrive. If it is,
 the OneDrive app uploads the file, and Microsoft 365 stores, indexes and

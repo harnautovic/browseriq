@@ -1,5 +1,4 @@
 import { exportFavorites, favoritesDocument } from "./bookmarks.ts";
-import { readExclusions } from "./exclusions.ts";
 import { readSync, type SyncStatus, type WorkerRequest, type WriteRequest, type WriteResult } from "./sync-state.ts";
 
 const OFFSCREEN = "offscreen.html";
@@ -10,7 +9,7 @@ let creating: Promise<void> | undefined;
 function run() {
   clearTimeout(timer);
   const next = queue.then(sync);
-  queue = next.catch(() => {});
+  queue = next.catch(() => chrome.action.setBadgeText({ text: "!" }));
   return next;
 }
 
@@ -58,15 +57,20 @@ async function sha256(text: string) {
 }
 
 async function sync() {
-  const status = await readSync().catch(() => undefined);
-  if (!status) {
+  const settings = await readSync();
+  if (!settings || settings.state === "review") {
     if (await offscreenOpen()) await chrome.offscreen.closeDocument();
+    if (settings) await chrome.action.setBadgeText({ text: "!" });
     return;
   }
-  let next: SyncStatus;
+  // Progress writes must never restore folder approvals withdrawn during an export.
+  const { folderIds, ...status } = settings;
+  let next: Omit<SyncStatus, "folderIds">;
   try {
-    const exported = exportFavorites(await chrome.bookmarks.getTree(), await readExclusions());
+    const exported = exportFavorites(await chrome.bookmarks.getTree(), new Set(folderIds));
     const hash = await sha256(exported.body);
+    const latest = await readSync();
+    if (latest?.setup !== status.setup || latest.state === "review") return;
     const result = await write({
       target: "offscreen",
       type: "write",
@@ -74,14 +78,17 @@ async function sync() {
       unchanged: hash === status.hash,
     });
     next = result.ok
-      ? { ...status, state: "synced", at: result.written ? Date.now() : status.at ?? Date.now(), count: exported.count, hash }
+      ? {
+        ...status, state: "synced", hash, at: result.written ? Date.now() : status.at ?? Date.now(),
+        count: exported.count, skipped: exported.skipped.length, modified: exported.modified.length,
+      }
       : { ...status, state: result.reason === "permission" ? "paused" : "failed" };
   } catch {
     next = { ...status, state: "failed" };
   }
   // The user may have stopped syncing or picked another folder while this copy was being written.
-  const current = await readSync().catch(() => undefined);
-  if (current?.setup !== status.setup) return;
+  const current = await readSync();
+  if (current?.setup !== status.setup || current.state === "review") return;
   await chrome.storage.local.set({ sync: next });
   await chrome.action.setBadgeText({ text: next.state === "synced" ? "" : "!" });
 }
@@ -93,9 +100,6 @@ chrome.bookmarks.onChanged.addListener(schedule);
 chrome.bookmarks.onMoved.addListener(schedule);
 chrome.bookmarks.onChildrenReordered.addListener(schedule);
 chrome.bookmarks.onImportEnded.addListener(schedule);
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && "excludedIds" in changes) schedule();
-});
 chrome.runtime.onStartup.addListener(() => void run());
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   void run();

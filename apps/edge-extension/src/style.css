@@ -284,8 +284,6 @@ summary::marker { color: var(--pink); }
 .steps li::marker { color: var(--pink); font-weight: bold; }
 .page b { color: var(--ink); }
 #folders {
-  display: grid;
-  gap: 2px;
   max-height: 280px;
   padding: 6px;
   overflow: auto;
@@ -294,17 +292,19 @@ summary::marker { color: var(--pink); }
   border-radius: 10px;
   box-shadow: inset 0 1px 3px var(--shade);
 }
-#folders label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 6px;
+.folder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 72px;
+  align-items: center;
+  padding: 5px 6px;
   overflow-wrap: anywhere;
   border-radius: 6px;
-  cursor: pointer;
 }
-#folders label:hover { background: light-dark(#eef1ff, #1f2870); }
+.folder-row > :not(:first-child) { justify-self: center; }
+.folder-head { position: sticky; top: 0; background: var(--field); font-weight: bold; }
+#folder-rows .folder-row:hover { background: light-dark(#eef1ff, #1f2870); }
 #folders .parents { color: var(--muted); }
+#review-list { max-height: 200px; overflow: auto; overflow-wrap: anywhere; }
 .page .statusbar { flex-wrap: wrap; justify-content: space-between; color: var(--muted); }
 .page .statusbar > span:first-child { flex: 1 1 20em; }
 .best {
