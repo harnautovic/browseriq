@@ -59,7 +59,7 @@ file as plain text.
 | A malicious title tries to steer Copilot | Escaping, length cap, data-only instructions | Copilot may still be influenced |
 | The user picks a local or shared folder | The settings page asks for a OneDrive folder; the status shows the folder name | BrowserIQ can't verify the folder's location or sharing |
 | Someone shares a file with the same name to the user | The skill tells Copilot to use only the user's own OneDrive file | Copilot's file choice isn't enforced by BrowserIQ |
-| Copilot uses the favorites for an unrelated request | The skill applies only when the user mentions BrowserIQ or their Edge or browser favorites or bookmarks, and tells Copilot not to bring favorites into later answers | Copilot decides when to load a skill, and Microsoft 365 search can still surface the file for other prompts |
+| Copilot uses the favorites for an unrelated request | The skill requires a current request for a BrowserIQ lookup or the user's own Edge bookmarks. It prioritizes opt-outs and tells Copilot not to reuse earlier results. Users can disable automatic skill selection. | Copilot controls skill selection. These instructions aren't an access control, and Microsoft 365 search can still surface the file for other prompts. |
 | Stale data after deletion | **Stop and delete the copy** removes the file | OneDrive recycle bin, retention policies and Copilot history |
 | Compromised extension update | Unpacked builds from reviewed source; minimal dependencies | Anyone who can change the loaded folder can change the extension |
 

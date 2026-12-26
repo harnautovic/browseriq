@@ -84,11 +84,12 @@ want it.
   upload `BrowserIQ.zip` again.
 - Copilot finds the file through Microsoft 365 search, so new changes can take
   a while to show up in answers.
-- Copilot decides when to use a skill. BrowserIQ's skill asks to be used only
-  when you mention BrowserIQ or your Edge or browser favorites or bookmarks,
-  so a bare "my favorites" may not trigger it. In testing, it sometimes needed
-  the skill to be selected explicitly. Copilot also lets you turn off
-  automatic use for each skill, so that BrowserIQ runs only when you select it.
+- Copilot decides when to load a skill. For each lookup, ask BrowserIQ directly,
+  select it with a search term, or ask to search your own Edge bookmarks.
+  The skill tells Copilot to skip opt-outs, passing mentions and vague
+  follow-ups like "show more". For manual selection only, turn off
+  [Let Copilot use this skill automatically](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)
+  for `browseriq`. Then select it even when asking about Edge bookmarks.
 - Because the file is in your OneDrive, Microsoft 365 search can still surface
   it for unrelated prompts, even when the skill isn't used.
 - The file holds every favorite in the folders you leave ticked, not just the

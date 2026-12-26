@@ -2,11 +2,11 @@
 
 ## 1.1.1 — 2026-12-26
 
-- The skill now applies only when you mention BrowserIQ or your Edge or browser
-  favorites or bookmarks. It no longer triggers on a bare "favorites" or
-  "saved links", ignores Outlook, Teams, SharePoint and OneDrive favorites and
-  bookmarks inside documents, and keeps favorites out of later, unrelated
-  answers. Upload the new `BrowserIQ.zip` after deleting the old one.
+- The skill now asks Copilot to look up favorites only when you explicitly
+  invoke BrowserIQ or ask to use your own Edge bookmarks in the current
+  message. An opt-out overrides both. A passing mention, "my favorites" or
+  "show more" alone isn't a request. Replace the old upload with the new
+  `BrowserIQ.zip`.
 
 ## 1.1.0 — 2026-12-26
 

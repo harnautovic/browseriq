@@ -76,6 +76,21 @@ test unzips the download and compares it with the sources. To try a change,
 upload the new `BrowserIQ.zip` in Copilot (**Plugins › Add › Upload**) and
 test it with a file of synthetic favorites.
 
+Check skill selection in Copilot Chat, not just the answer. With automatic
+use on, try these prompts without preselecting the skill:
+
+- **Use:** "Use BrowserIQ to find expenses" and "Find expenses in my Edge bookmarks".
+- **Skip:** "How do I disable BrowserIQ?", "Don't use BrowserIQ to search my
+  Edge favorites", "Translate 'Use BrowserIQ to find expenses' into French",
+  "Show my favorites" and "What's the expenses portal URL?".
+- **Same chat:** After a successful lookup, try "Show more" and then
+  "Draft a meeting agenda". Neither should invoke the skill or reuse its results.
+
+With automatic use off, confirm that an Edge bookmark request alone doesn't
+select the skill, then manually select it and try "expenses". If Chat doesn't
+show which skill it used, mark selection as unverified; OneDrive search can
+find the file independently.
+
 The same project is validated and provisioned with the
 [WIQD CLI](https://github.com/microsoft/wiqd); see the
 [plugin README](apps/copilot-plugin/README.md). Increase `version` in
