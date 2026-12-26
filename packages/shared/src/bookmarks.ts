@@ -96,7 +96,12 @@ export function retrieve(
 }
 
 // The copy lives in the user's own OneDrive, but links still shouldn't carry sign-in secrets.
-const SECRET_PARAMETER = /token|secret|passw|pwd|signature|credential|session|saml|jwt|api[-_]?key|auth|^(sig|key|code|sid|ticket)$/i;
+const SECRET_PARAMETER = /token|secret|passw|pwd|signature|credential|session|saml|jwt|auth|(?:api|access|private|subscription)[-_]?key/i;
+const SECRET_NAMES = /^(sig|key|code|sid|ticket|otp|passcode|nonce|assertion|bearer|sas|csrf|xsrf)$/i;
+const ACCESS_ROUTES = new Set([
+  "token", "accesstoken", "refreshtoken", "idtoken", "secret", "apikey", "session", "sessionid",
+  "reset", "resetpassword", "passwordreset", "magiclink", "invite",
+]);
 const MAX_TEXT = 300;
 
 function plain(text: string) {
@@ -105,11 +110,40 @@ function plain(text: string) {
   return short.replace(/[\\`*_[\]<>]/g, "\\$&");
 }
 
-function shareable(url: URL) {
-  for (const name of [...url.searchParams.keys()]) {
-    if (SECRET_PARAMETER.test(name)) url.searchParams.delete(name);
+function sensitiveName(name: string) {
+  return SECRET_PARAMETER.test(name) || SECRET_NAMES.test(name);
+}
+
+function looksSensitive(value: string) {
+  let afterAccessRoute = false;
+  for (const part of value.split(/[/?#&;]/)) {
+    if (!part) continue;
+    if (afterAccessRoute || /^bearer\s+\S|^eyJ[\w-]+\.[\w-]+\.[\w-]+/i.test(part)) return true;
+    afterAccessRoute = ACCESS_ROUTES.has(part.toLowerCase().replace(/[-_]/g, ""));
+    const equals = part.indexOf("=");
+    if (equals > 0 && sensitiveName(part.slice(0, equals))) return true;
+    // Match whole values, not long hex substrings inside document identifiers.
+    if (/^[a-f0-9]{32,}$/i.test(part)) return true;
+    if (!/^[\w+-]{32,}={0,2}$/.test(part)) continue;
+    if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(part)) continue;
+    if (/[a-z]/.test(part) && /[A-Z]/.test(part) && /\d/.test(part)) return true;
   }
-  if (url.hash.includes("=")) url.hash = "";
+  return false;
+}
+
+function shareable(url: URL) {
+  try {
+    // Removing part of a path could point to a different resource. Skip the whole favorite instead.
+    if (looksSensitive(decodeURIComponent(url.pathname))) return;
+    const fragment = decodeURIComponent(url.hash.slice(1));
+    if (fragment.includes("=") || looksSensitive(fragment)) url.hash = "";
+  } catch (error) {
+    if (error instanceof URIError) return;
+    throw error;
+  }
+  for (const [name, value] of [...url.searchParams]) {
+    if (sensitiveName(name) || looksSensitive(value)) url.searchParams.delete(name, value);
+  }
   return url.href;
 }
 
@@ -121,10 +155,15 @@ export interface FavoritesExport {
 export function exportFavorites(tree: readonly Node[], excluded: ReadonlySet<string>): FavoritesExport {
   const lines: string[] = [];
   for (const { node, parents } of walk(tree, excluded)) {
-    const url = node.url === undefined ? undefined : webUrl(node.url);
+    if (!node.url) continue;
+    const url = webUrl(node.url);
     if (!url) continue;
+    const link = shareable(url);
+    if (!link) continue;
+    // Edge can use the URL itself as the title.
+    const title = node.title.replaceAll(node.url, () => link);
     const folder = parents.map(part => plain(part.title) || "Untitled folder").join(" / ");
-    lines.push(`- ${plain(node.title) || "Untitled favorite"} — <${shareable(url)}> — ${folder || "No folder"}`);
+    lines.push(`- ${plain(title) || "Untitled favorite"} — <${link}> — ${folder || "No folder"}`);
   }
   return { count: lines.length, body: lines.join("\n") };
 }

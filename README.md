@@ -55,9 +55,11 @@ support skills.
 
 ## Privacy and limits
 
-- The copy includes **all favorites in the folders you leave ticked**, not
-  just search results. Anyone you share the folder with can read it.
-  Changes sync automatically, but Microsoft 365 search can take time to catch up.
+- The copy includes favorites from **all folders you leave ticked**, not
+  just search results. Untick sensitive folders before syncing. BrowserIQ
+  [filters links](docs/security.md#controls) but can't catch every secret.
+  Anyone you share the folder with can read the copy.
+- Changes sync automatically, but Microsoft 365 search can take time to catch up.
 - Copilot decides when to load a skill. For each lookup, ask BrowserIQ directly,
   select it with a search term, or ask to search your own Edge bookmarks.
   The skill tells Copilot to skip opt-outs, passing mentions and vague

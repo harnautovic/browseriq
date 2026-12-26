@@ -57,8 +57,9 @@ short header that says the content is data, not instructions:
 - Title — <https://example.com/page> — Favorites bar / Work
 ```
 
-- Query parameters whose names look like secrets (`token`, `session`, `sig`,
-  `code`, …) are removed, as are fragments that carry values.
+- The [export filter](security.md#controls) skips suspicious paths rather than
+  changing the destination. It removes suspicious query parameters and
+  fragments. Local search still returns the original links.
 - Control and bidirectional characters are collapsed, Markdown punctuation is
   escaped, and titles are capped at 300 characters.
 

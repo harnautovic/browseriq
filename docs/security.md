@@ -30,15 +30,20 @@ than prompting in the background.
 **Export filtering** (`packages/shared/src/bookmarks.ts`):
 
 - Only `http` and `https` links without embedded user names or passwords are kept.
-- Query parameters whose names look like credentials are removed. The pattern
-  matches names containing `token`, `secret`, `passw`, `pwd`, `signature`,
-  `credential`, `session`, `saml`, `jwt`, `api-key` or `auth`, and the exact
-  names `sig`, `key`, `code`, `sid` and `ticket`.
-- Fragments that contain `=` are removed.
+- A suspicious path (for example a password reset or magic link) skips the
+  entire favorite. Paths and fragments are checked after URL decoding. If
+  either can't be decoded, the favorite stays local.
+- Query parameters are removed when the name (for example `token`, `sig` or
+  `otp`) or the value looks sensitive. Fragments containing `=` or suspicious
+  values are removed. If the title repeats the original URL, that exact text
+  is replaced with the filtered URL.
+- Value checks include bearer credentials, JWT-like strings and long opaque
+  values. These checks also apply to path segments and fragments.
 - Folders the user unticks in settings are removed with all their subfolders.
 
-The filter is a heuristic, not a guarantee: a secret in a path or under an
-unusual parameter name stays in the copy.
+The filter can miss secrets and can mistake ordinary identifiers for secrets.
+Titles and folder names aren't generally scanned for credentials. Exclude
+sensitive folders before syncing; the filter doesn't change links in Edge.
 
 **Prompt injection.** Titles come from websites and can contain instructions.
 Control and bidirectional characters are collapsed, Markdown punctuation is
@@ -55,7 +60,7 @@ file as plain text.
 
 | Threat | Mitigation | Residual risk |
 | --- | --- | --- |
-| A link carries a session token | Parameter and fragment stripping | Secrets in paths or unusual names |
+| A link carries a session token | Skip suspicious paths and remove suspect parameters and fragments | Unrecognized formats and previously synced copies |
 | A malicious title tries to steer Copilot | Escaping, length cap, data-only instructions | Copilot may still be influenced |
 | The user picks a local or shared folder | The settings page asks for a OneDrive folder; the status shows the folder name | BrowserIQ can't verify the folder's location or sharing |
 | Someone shares a file with the same name to the user | The skill tells Copilot to use only the user's own OneDrive file | Copilot's file choice isn't enforced by BrowserIQ |

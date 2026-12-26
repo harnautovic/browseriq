@@ -98,3 +98,37 @@ test("OneDrive export drops secret link parts and neutralises titles", () => {
   assert.equal(lines.length, 4);
   assert.equal(lines[3], `- ${"b".repeat(299)}… — <https://example.org/long> — Work`);
 });
+
+test("private access paths stay local without changing the original bookmarks", () => {
+  const urls = [
+    "https://example.org/reset-password/temporary",
+    "https://example.org/a/%74oken%2Ftemporary",
+    "https://example.org/open/Bearer%20temporary",
+    "https://example.org/app;jsessionid=temporary",
+    "https://example.org/open/0123456789abcdef0123456789abcdef",
+    "https://example.org/malformed/%ZZ",
+  ];
+  const nodes = urls.map((url, i) => ({ id: String(i + 1), title: "Private", url }));
+  assert.deepEqual(exportFavorites(nodes, new Set()), { count: 0, body: "" });
+  const local = retrieve(nodes, new Set(), { tool: "search_bookmarks", query: "Private" });
+  assert.deepEqual(local.bookmarks.map(b => b.url), urls);
+});
+
+test("export filters sensitive values under unfamiliar names but keeps ordinary deep links", () => {
+  const doc = "https://example.org/sites/HR/12345678-1234-4234-8123-123456789aBc";
+  const office = "https://example.org/Doc.aspx?d=w0123456789abcdef0123456789abcdef&web=1";
+  const url = `${doc}?view=mine&custom=0123456789abcdef0123456789abcdef&custom=public&otp=123456#overview`;
+  const clean = `${doc}?view=mine&custom=public#overview`;
+  const exported = exportFavorites([
+    { id: "1", title: url, url },
+    { id: "2", title: "Report", url: "https://example.org/report?ref=Bearer%20temporary&page=2#token%3Dtemporary" },
+    { id: "3", title: "Guide", url: "https://example.org/docs/authentication/setup?sort=title#intro" },
+    { id: "4", title: "Office", url: `${office}&extra=${"Example7".repeat(4)}#eyJtest.payload.sample` },
+  ], new Set());
+  assert.equal(exported.body, [
+    `- ${clean} — <${clean}> — No folder`,
+    "- Report — <https://example.org/report?page=2> — No folder",
+    "- Guide — <https://example.org/docs/authentication/setup?sort=title#intro> — No folder",
+    `- Office — <${office}> — No folder`,
+  ].join("\n"));
+});

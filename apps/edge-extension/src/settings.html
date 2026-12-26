@@ -26,8 +26,10 @@
               <span class="led" aria-hidden="true"></span>
               <p id="state" role="status"></p>
             </div>
+            <p id="copy-warning" hidden><b>Before you sync:</b> Untick folders with sensitive favorites below.
+              BrowserIQ filters links, but it can't catch every secret. Choose a private OneDrive folder.</p>
             <div class="row">
-              <button id="choose" type="button" hidden>Choose OneDrive folder</button>
+              <button id="choose" type="button" aria-describedby="copy-warning" hidden>Choose OneDrive folder</button>
               <button id="now" type="button" hidden>Update now</button>
               <button class="silver danger" id="stop" type="button" hidden>Stop and delete the copy</button>
             </div>
@@ -47,8 +49,9 @@
           <details>
             <summary>What the copy contains</summary>
             <ul>
-              <li>The title, link and folder of each favorite, except favorites in folders you untick below.</li>
-              <li>Parts of links that look like passwords or sign-in tokens are removed.</li>
+              <li>The title, link and folder of favorites in the folders you leave ticked.</li>
+              <li>BrowserIQ removes suspicious link parameters and skips links that look like private access links.
+                Your originals in Edge don't change.</li>
               <li>The file is called <b>BrowserIQ Favorites.md</b>. OneDrive stores and protects it like your other
                 files. Anyone you share the folder with can read it.</li>
               <li>OneDrive uploads the file. BrowserIQ has no server.</li>

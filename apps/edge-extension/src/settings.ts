@@ -15,6 +15,7 @@ const controls = element<HTMLFieldSetElement>("controls");
 const copyState = element("copy-state");
 const state = element("state");
 const error = element("error");
+const warning = element("copy-warning");
 const choose = element<HTMLButtonElement>("choose");
 const now = element<HTMLButtonElement>("now");
 const stop = element<HTMLButtonElement>("stop");
@@ -27,7 +28,7 @@ element("version").textContent = chrome.runtime.getManifest().version;
 function render(status: SyncStatus | undefined) {
   state.textContent = describe(status);
   copyState.dataset.state = light(status);
-  choose.hidden = status !== undefined;
+  warning.hidden = choose.hidden = status !== undefined;
   now.hidden = stop.hidden = status === undefined;
   now.textContent = status?.state === "paused" ? "Resume syncing" : "Update now";
 }

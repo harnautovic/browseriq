@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.3 — 2026-12-26
+
+- The Edge extension warns before syncing, keeps likely private access links
+  local and filters suspicious parameter values even under unfamiliar names.
+  Existing users can reload the extension and choose **Update now**. The
+  Copilot plugin hasn't changed.
+- Updated the esbuild development dependency to 0.28.2 for
+  [GHSA-g7r4-m6w7-qqqr](https://github.com/advisories/GHSA-g7r4-m6w7-qqqr).
+
 ## 1.1.2 — 2026-12-26
 
 - Clarified when Microsoft 365 search can find the OneDrive copy and what

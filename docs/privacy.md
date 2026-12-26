@@ -28,17 +28,21 @@ extension clears these settings.
 
 The copy is off until you choose a folder. When it's on, BrowserIQ writes
 `BrowserIQ Favorites.md` to that folder whenever your favorites or folder
-choices change. The file contains, for every favorite in the folders you leave
-ticked:
-
-- the title, the link and the folder path.
+choices change. It copies the title, link and folder path of each included
+favorite. Your original favorites in Edge are unchanged.
 
 It leaves out:
 
 - favorites in unticked folders and their subfolders;
 - links that aren't `http` or `https`, or that contain a user name or password;
-- query parameters that look like secrets (for example `token`, `session`,
-  `sig`, `code`) and link fragments that carry values.
+- entire favorites whose link paths look like private access links, such as
+  password resets and one-time sign-ins;
+- query parameters with suspicious names or values and fragments that look
+  sensitive. A filtered link may no longer work outside Edge.
+
+**Untick sensitive folders before syncing.** The filter can't identify every
+secret in a link, title or folder name. Use a private folder in OneDrive.
+Updating the copy doesn't remove earlier versions kept by OneDrive.
 
 BrowserIQ can't check that the folder you choose is in OneDrive. If it is,
 the OneDrive app uploads the file, and Microsoft 365 stores, indexes and

@@ -73,6 +73,9 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
     await chrome.bookmarks.create({
       parentId: work.id, title: "Expense *reports*", url: "https://contoso.example/expenses?view=mine&access_token=s3cret",
     });
+    await chrome.bookmarks.create({
+      parentId: work.id, title: "Single-use link", url: "https://contoso.example/magic-link/temporary",
+    });
     const hidden = await chrome.bookmarks.create({ title: "Private" });
     await chrome.bookmarks.create({ parentId: hidden.id, title: "Bank", url: "https://bank.example/" });
     return hidden.id;
@@ -90,14 +93,19 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
 
   assert.equal(await page.getByRole("status").textContent(), "Off. BrowserIQ isn't updating a copy.");
   assert.equal(await led(), "off");
-  await page.getByRole("button", { name: "Choose OneDrive folder" }).click();
+  const choose = page.getByRole("button", { name: "Choose OneDrive folder" });
+  const warning = page.getByText(/Untick folders with sensitive favorites/);
+  assert.ok(await warning.isVisible());
+  await choose.click();
   await page.getByRole("status").getByText(/^On\. 2 favorites in “OneDrive”, updated /).waitFor();
+  assert.ok(await warning.isHidden());
   assert.equal(await led(), "on");
   let text = await file();
   assert.ok(text.includes("\nFavorites: 2\n"));
   assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Other bookmarks / Work"));
   assert.ok(text.includes("- Bank — <https://bank.example/> — Other bookmarks / Private"));
   assert.ok(!text.includes("s3cret"));
+  assert.ok(!text.includes("Single-use link") && !text.includes("magic-link"));
 
   const first = await status();
   await page.evaluate(() => chrome.runtime.sendMessage({ target: "worker", type: "sync-now" }));
@@ -136,6 +144,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
 
   await page.getByRole("button", { name: "Stop and delete the copy" }).click();
   await page.getByRole("button", { name: "Choose OneDrive folder" }).waitFor();
+  assert.ok(await warning.isVisible());
   assert.equal(await file(), "");
   assert.equal(await led(), "off");
   assert.deepEqual(await page.evaluate(async () => ({
