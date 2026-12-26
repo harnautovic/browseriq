@@ -67,7 +67,7 @@ test("popup searches only on request; settings folders and onboarding work offli
 
   const settings = await context.newPage();
   await settings.goto(`chrome-extension://${id}/settings.html`);
-  assert.equal(await settings.locator("#version").textContent(), "1.1.0");
+  assert.equal(await settings.locator("#version").textContent(), "1.1.1");
   const hidden = settings.getByRole("checkbox", { name: /Hidden$/ });
   const child = settings.getByRole("checkbox", { name: /Hidden \/ Child$/ });
   assert.ok(await hidden.isChecked() && await child.isChecked() && await child.isEnabled());

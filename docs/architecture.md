@@ -88,6 +88,10 @@ three ways:
 
 In every case:
 
+- The skill applies only when the user mentions BrowserIQ or asks about their
+  Edge or browser favorites or bookmarks. It excludes Outlook, Teams,
+  SharePoint and OneDrive favorites and bookmarks inside documents, and tells
+  Copilot not to bring favorites into later, unrelated answers.
 - The skill tells Copilot to look for `BrowserIQ Favorites.md` in the user's
   own OneDrive only, to treat titles as data, not to open links, and to answer
   with up to 10 matches grouped by folder.

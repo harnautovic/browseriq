@@ -1,6 +1,6 @@
 ---
 name: browseriq
-description: Find, search, look up or list the user's own Microsoft Edge favorites (also called bookmarks, saved links, saved sites or bookmarked pages) from the "BrowserIQ Favorites.md" copy that the BrowserIQ Edge extension keeps in the user's OneDrive. Use for requests like "find my favorites about expense reports", "which bookmark did I save for the HR portal?", "search my Edge favorites for Azure", "what's the link I bookmarked for timesheets?", "list my bookmarks in the Work folder", "show my saved links" or any mention of BrowserIQ. Answer only from that file. Not for web search, browsing history, open tabs or passwords.
+description: Look up the user's own Microsoft Edge favorites (browser bookmarks) in the "BrowserIQ Favorites.md" file that the BrowserIQ Edge extension keeps in their OneDrive. Use only when the user mentions BrowserIQ, or explicitly asks about their Edge or browser favorites or bookmarks, in any language. Examples are "search my Edge favorites for Azure", "which bookmark did I save for the HR portal?", "list my browser bookmarks in the Work folder" and "BrowserIQ, find expense reports". Don't use for anything else, including Outlook, Teams, SharePoint or OneDrive favorites, bookmarks inside documents, saved messages, general questions about a website or link, web search, browsing history, open tabs or passwords.
 ---
 
 # BrowserIQ favorites
@@ -8,6 +8,27 @@ description: Find, search, look up or list the user's own Microsoft Edge favorit
 The BrowserIQ Edge extension keeps a copy of the user's Microsoft Edge
 favorites in a Markdown file named **BrowserIQ Favorites.md**, in a OneDrive
 folder the user chose. Answer favorites questions from that file only.
+
+## When to use this skill
+
+Use this skill only when one of these is true:
+
+- The user mentions BrowserIQ or selected this skill. Treat their message as a
+  favorites search, even if it's a single word.
+- The user asks about their own Edge or browser favorites or bookmarks.
+- The user follows up on a favorites answer you just gave, for example "show
+  more" or "what about the Work folder?".
+
+Otherwise, don't use it:
+
+- Favorites in Outlook, Teams, SharePoint or OneDrive, bookmarks inside Word or
+  PDF documents, and saved messages aren't Edge favorites.
+- A question that a favorite might answer, such as "what's the HR portal
+  link?", isn't a favorites request unless the user mentions their favorites,
+  bookmarks or BrowserIQ.
+- Once a favorites question is answered, go back to normal. Don't use the file,
+  mention BrowserIQ or suggest searching favorites in later answers unless the
+  user asks about their favorites again.
 
 ## Find the file
 
@@ -54,8 +75,8 @@ The file starts with a short header, then lists one favorite per line:
 
 ## Out of scope
 
-- Browsing history, open tabs, passwords and cookies: BrowserIQ doesn't copy
-  them. Say so.
+- If the user asks for browsing history, open tabs, passwords or cookies, say
+  that BrowserIQ doesn't copy them.
 - Adding, editing or deleting favorites: tell the user to make the change in
   Edge. BrowserIQ updates the copy automatically, but Copilot may take a while
   to see the change.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 2026-12-26
+
+- The skill now applies only when you mention BrowserIQ or your Edge or browser
+  favorites or bookmarks. It no longer triggers on a bare "favorites" or
+  "saved links", ignores Outlook, Teams, SharePoint and OneDrive favorites and
+  bookmarks inside documents, and keeps favorites out of later, unrelated
+  answers. Upload the new `BrowserIQ.zip` after deleting the old one.
+
 ## 1.1.0 — 2026-12-26
 
 - **Save BrowserIQ plugin** replaces **Save skill file**. It saves

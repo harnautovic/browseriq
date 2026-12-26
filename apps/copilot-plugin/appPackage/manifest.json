@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
   "manifestVersion": "1.31",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "${{TEAMS_APP_ID}}",
   "developer": {
     "name": "BrowserIQ contributors",
@@ -19,7 +19,7 @@
   },
   "description": {
     "short": "Find your Edge favorites from the copy BrowserIQ keeps in your OneDrive.",
-    "full": "Ask Copilot to find, look up or list your Microsoft Edge favorites. The BrowserIQ Edge extension keeps a filtered copy of your favorites in a OneDrive folder you choose, and this skill tells Copilot to answer from that file only. No BrowserIQ server is involved: Copilot reads the file with the Microsoft 365 access you already have. BrowserIQ doesn't copy browsing history, passwords or cookies."
+    "full": "Ask Copilot to find, look up or list your Microsoft Edge favorites. The BrowserIQ Edge extension keeps a filtered copy of your favorites in a OneDrive folder you choose, and this skill tells Copilot to answer from that file only. Copilot uses it only when you mention BrowserIQ or ask about your Edge or browser favorites or bookmarks. No BrowserIQ server is involved: Copilot reads the file with the Microsoft 365 access you already have. BrowserIQ doesn't copy browsing history, passwords or cookies."
   },
   "accentColor": "#DADFF1",
   "validDomains": [],
