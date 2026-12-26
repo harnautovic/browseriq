@@ -1,5 +1,4 @@
-import { MAX_LIMIT, MAX_QUERY_LENGTH, type BookmarkRequest } from "@browseriq/shared";
-import { retrieve } from "@browseriq/shared/bookmarks";
+import { MAX_LIMIT, MAX_QUERY_LENGTH, retrieve } from "./bookmarks.ts";
 import { readExclusions } from "./exclusions.ts";
 import { brief, light, readSync } from "./sync-state.ts";
 
@@ -51,12 +50,12 @@ function result(title: string, url: string) {
   return item;
 }
 
-async function request(input: BookmarkRequest) {
+async function showFavorites(search: string | null) {
   clearResults();
   error.textContent = "";
   controls.disabled = true;
   try {
-    const { bookmarks, truncated } = retrieve(await chrome.bookmarks.getTree(), await readExclusions(), input);
+    const { bookmarks, truncated } = retrieve(await chrome.bookmarks.getTree(), await readExclusions(), search, MAX_LIMIT);
     results.append(...bookmarks.map(bookmark => result(bookmark.title, bookmark.url)));
     const count = bookmarks.length;
     status.textContent = count === 0 ? "No favorites found."
@@ -78,12 +77,12 @@ element("search").addEventListener("submit", event => {
     error.textContent = "Type something to search, or choose Show all.";
     return;
   }
-  void request({ tool: "search_bookmarks", query: query.value, limit: MAX_LIMIT });
+  void showFavorites(query.value);
 });
 query.addEventListener("input", clearResults);
 element("list").addEventListener("click", () => {
   query.value = "";
-  void request({ tool: "list_bookmarks", limit: MAX_LIMIT });
+  void showFavorites(null);
 });
 settings.addEventListener("click", () => {
   void chrome.runtime.openOptionsPage().then(() => window.close());

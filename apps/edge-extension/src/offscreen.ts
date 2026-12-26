@@ -1,18 +1,8 @@
 import { get } from "idb-keyval";
-import { FILE_NAME, FOLDER_KEY, READ_WRITE, type WriteRequest, type WriteResult } from "./sync-state.ts";
+import { copyExists, FILE_NAME, FOLDER_KEY, READ_WRITE, type WriteRequest, type WriteResult } from "./sync-state.ts";
 
 // Kept alive with this document so Edge doesn't drop the session's folder permission.
 let folder: FileSystemDirectoryHandle | undefined;
-
-async function exists(directory: FileSystemDirectoryHandle) {
-  try {
-    await directory.getFileHandle(FILE_NAME);
-    return true;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "NotFoundError") return false;
-    throw error;
-  }
-}
 
 async function write({ text, unchanged }: WriteRequest): Promise<WriteResult> {
   try {
@@ -20,7 +10,7 @@ async function write({ text, unchanged }: WriteRequest): Promise<WriteResult> {
     if (!(stored instanceof FileSystemDirectoryHandle)) return { ok: false, reason: "missing" };
     folder = stored;
     if (await folder.queryPermission(READ_WRITE) !== "granted") return { ok: false, reason: "permission" };
-    if (unchanged && await exists(folder)) return { ok: true, written: false };
+    if (unchanged && await copyExists(folder)) return { ok: true, written: false };
     const writable = await (await folder.getFileHandle(FILE_NAME, { create: true })).createWritable();
     try {
       await writable.write(text);

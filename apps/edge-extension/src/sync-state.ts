@@ -3,6 +3,16 @@ export const FILE_NAME = "BrowserIQ Favorites.md";
 export const FOLDER_KEY = "syncFolder";
 export const READ_WRITE = { mode: "readwrite" } as const;
 
+export async function copyExists(directory: FileSystemDirectoryHandle) {
+  try {
+    await directory.getFileHandle(FILE_NAME);
+    return true;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "NotFoundError") return false;
+    throw error;
+  }
+}
+
 export type SyncState = "waiting" | "synced" | "paused" | "failed";
 
 export interface SyncStatus {

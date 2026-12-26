@@ -97,6 +97,7 @@ test("popup searches only on request; settings folders and onboarding work offli
   await settings.reload();
   await settings.locator("#folder-error").getByText(/^Couldn't load your folders/).waitFor();
   assert.equal(await settings.getByRole("checkbox").count(), 0);
+  assert.ok(await settings.getByRole("button", { name: "Choose OneDrive folder" }).isDisabled());
   assert.deepEqual(errors, []);
   assert.deepEqual(network, []);
 });

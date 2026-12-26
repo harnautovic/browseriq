@@ -2,75 +2,74 @@
 
 # BrowserIQ
 
-BrowserIQ is a small productivity tool for enterprise teams. It's intentionally
-simple: find links you saved in Microsoft Edge without leaving the browser
-or your regular Microsoft 365 Copilot Chat.
+BrowserIQ is an intentionally simple productivity tool for enterprise teams.
+Search your Microsoft Edge favorites locally or find a saved link from
+ordinary Microsoft 365 Copilot Chat.
 
 > Find my Edge favorites about expense reports.
 
-The [Edge extension](apps/edge-extension) searches locally. If you want to use
-Copilot, the extension also keeps a filtered copy of your favorites in a
-OneDrive folder you choose. A [skill](apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md)
-tells Copilot how to search that file using your existing Microsoft 365 access.
-There's no BrowserIQ server, database or separate sign-in.
+**Local search works on its own.** The optional Copilot plugin uses a filtered
+copy in your OneDrive. There's no BrowserIQ server, database or separate sign-in.
 
 Tested with Microsoft Edge 159 on Windows 11 and OneDrive for work or school.
 Your organization's policies determine whether you can load extensions and
 upload Copilot plugins.
 
-## Try it
+## Start in Edge
 
-Use Node.js 24 or later with npm. From the repository root:
+Install [Node.js 24 or later](https://nodejs.org/) with npm. Download and
+extract the source (**Code › Download ZIP**) or clone this repository.
+Open PowerShell in the folder containing `package.json` and run:
 
 ```powershell
 npm ci
 npm run build
 ```
 
-1. **Load the extension.** Open `edge://extensions`, turn on **Developer mode**,
-   choose **Load unpacked** and select `apps/edge-extension/dist`. See
-   [Microsoft's sideloading guide](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading).
-   BrowserIQ's settings page opens on first install.
-2. **Choose folders.** Under **Folders BrowserIQ can use**, untick any folders
-   you don't want searched or copied. Do this before turning on the copy.
-3. **Search locally.** Open BrowserIQ from the Edge toolbar and search by
-   title, site or folder. For local search only, stop here.
+1. Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**
+   and select `apps/edge-extension/dist`. Keep this folder in place.
+2. BrowserIQ settings open automatically. Under **Folders BrowserIQ can use**,
+   untick folders you don't want searched or copied, including their subfolders.
+3. Open BrowserIQ from the Edge toolbar and search by title, site or folder.
+   **For local search only, you're done.**
 
-### Add Copilot (optional)
+## Add Copilot (optional)
 
-You'll need a Microsoft 365 Copilot licence. Copilot Chat (Basic) doesn't
-support skills.
+You'll need the OneDrive desktop app and a Microsoft 365 Copilot licence.
+Copilot Chat (Basic) doesn't support skills.
 
-1. In BrowserIQ settings, select **Choose OneDrive folder**, pick a private
-   folder inside OneDrive and allow editing. **Allow every time** avoids a
-   permission prompt after restarting Edge.
-2. Choose **Save BrowserIQ plugin**. In Copilot, remove any older BrowserIQ
-   skill, then choose **Plugins › Add › Upload** and select `BrowserIQ.zip`
-   without unzipping it. In testing, Chat listed it as `browseriq` without
-   the logo. If the ZIP isn't accepted, use **save just the skill file** and
-   [upload `SKILL.md`](https://learn.microsoft.com/plugins/build-copilot-chat-skills#upload-the-skill)
-   instead. Repeat the upload to update the plugin.
-3. Ask Copilot to find a favorite. If needed, select `browseriq` explicitly
-   or type `/` and attach `BrowserIQ Favorites.md`.
+**Before syncing:** The copy includes favorites from **all ticked folders**,
+not just search results. Exclude sensitive folders first. BrowserIQ
+[filters links](SECURITY.md#controls) but can't catch every secret. Anyone
+with access to the file can read it.
 
-## Privacy and limits
+1. In BrowserIQ settings, select **Choose OneDrive folder**. Create a new,
+   private folder inside OneDrive just for BrowserIQ and allow editing.
+   BrowserIQ keeps `BrowserIQ Favorites.md` up to date there.
+2. Choose **Save BrowserIQ plugin**. In Copilot, choose **Plugins › Add › Upload**
+   and select `BrowserIQ.zip` **without unzipping it**. This is the plugin,
+   not the source ZIP. Chat may show `browseriq` without the logo.
+3. Ask **"Find my Edge favorites about expense reports."** Microsoft 365
+   search may take time to catch up. To use the file directly, type `/` and
+   attach `BrowserIQ Favorites.md`.
 
-- The copy includes favorites from **all folders you leave ticked**, not
-  just search results. Untick sensitive folders before syncing. BrowserIQ
-  [filters links](docs/security.md#controls) but can't catch every secret.
-  Anyone you share the folder with can read the copy.
-- Changes sync automatically, but Microsoft 365 search can take time to catch up.
-- Copilot decides when to load a skill. For each lookup, ask BrowserIQ directly,
-  select it with a search term, or ask to search your own Edge bookmarks.
-  The skill tells Copilot to skip opt-outs, passing mentions and vague
-  follow-ups like "show more". For manual selection only, turn off
+If the plugin ZIP isn't accepted, choose **save just the skill file** and
+[upload `SKILL.md`](https://learn.microsoft.com/plugins/build-copilot-chat-skills#upload-the-skill)
+instead. Remove an older BrowserIQ skill before uploading a replacement.
+
+## Control what Copilot uses
+
+- The [skill](apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md) asks
+  Copilot to act only on a current BrowserIQ lookup or a request about your
+  own Edge bookmarks. Opt-outs take priority. A mention or "show more" alone
+  doesn't qualify. Copilot decides when to load the skill.
+- For manual use only, turn off
   [Let Copilot use this skill automatically](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)
-  for `browseriq`. Then select it even when asking about Edge bookmarks.
-- Because the file is in your OneDrive, Microsoft 365 search can still surface
-  it for unrelated prompts, even when the skill isn't used.
-- If Edge pauses the copy after a restart, choose **Resume syncing**.
-  To stop, choose **Stop and delete the copy** and check OneDrive. Uninstalling
-  the extension alone doesn't delete the file.
+  and select `browseriq` for each lookup. **Microsoft 365 search can still
+  surface the file for unrelated prompts**, even without the skill.
+- If the copy pauses, choose **Resume syncing**. To stop, choose **Stop and
+  delete the copy** and check OneDrive. Uninstalling the extension alone
+  leaves the file behind. OneDrive may retain earlier versions.
 
 ## Testing
 
@@ -79,5 +78,5 @@ After building, run `npm test`. For browser tests, run
 The tests use synthetic favorites, not your Edge profile or live Copilot.
 
 [Architecture](docs/architecture.md) | [Plugin](apps/copilot-plugin/README.md) |
-[Privacy](docs/privacy.md) | [Security](docs/security.md) |
-[Report a security issue](SECURITY.md) | [Changelog](CHANGELOG.md) | [MIT license](LICENSE)
+[Privacy](docs/privacy.md) | [Security and reporting](SECURITY.md) |
+[Changelog](CHANGELOG.md) | [MIT license](LICENSE)

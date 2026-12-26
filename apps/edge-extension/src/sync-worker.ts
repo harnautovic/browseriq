@@ -1,4 +1,4 @@
-import { exportFavorites, favoritesDocument } from "@browseriq/shared/bookmarks";
+import { exportFavorites, favoritesDocument } from "./bookmarks.ts";
 import { readExclusions } from "./exclusions.ts";
 import { readSync, type SyncStatus, type WorkerRequest, type WriteRequest, type WriteResult } from "./sync-state.ts";
 

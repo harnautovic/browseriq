@@ -19,7 +19,7 @@ test-results/
 *.pfx
 *.p12
 *.zip
-BrowserIQ Favorites.md
+BrowserIQ Favorites*.md
 Bookmarks
 Bookmarks.bak
 [Bb]ookmarks*.html

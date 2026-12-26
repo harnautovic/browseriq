@@ -21,15 +21,16 @@ Stored locally:
   exported text).
 - In IndexedDB: the handle to the folder you chose.
 
-No search text, titles or links are stored by the extension. Removing the
-extension clears these settings.
+The extension doesn't save searches or keep a separate local database of
+favorites. Removing it clears the settings, not the OneDrive file.
 
 ## The Copilot copy
 
-The copy is off until you choose a folder. When it's on, BrowserIQ writes
-`BrowserIQ Favorites.md` to that folder whenever your favorites or folder
-choices change. It copies the title, link and folder path of each included
-favorite. Your original favorites in Edge are unchanged.
+The copy is off by default. Choose a dedicated private folder. Setup stops
+if it already contains `BrowserIQ Favorites.md`. Once enabled, BrowserIQ
+reads your favorites in the background and updates that file when favorites
+or folder choices change. Each entry includes the title, link and folder
+path. Your original favorites in Edge are unchanged.
 
 It leaves out:
 

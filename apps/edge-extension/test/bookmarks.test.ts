@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { exportFavorites, favoritesDocument, folders, retrieve } from "@browseriq/shared/bookmarks";
+import { exportFavorites, favoritesDocument, folders, retrieve } from "../src/bookmarks.ts";
 
 const tree = [{
   id: "0", title: "", children: [
@@ -21,15 +21,12 @@ test("folder IDs disambiguate duplicate names; exclusions prune all operations",
   assert.deepEqual(folders(tree).map(f => [f.id, f.parents.map(p => p.id)]),
     [["a", []], ["b", ["a"]], ["c", []]]);
   const exclude = new Set(["a"]);
-  assert.deepEqual(retrieve(tree, exclude, { tool: "list_bookmarks" }).bookmarks.map(b => b.id),
-    ["2", "3", "4"]);
-  assert.deepEqual(retrieve(tree, exclude, { tool: "search_bookmarks", query: "foundry" })
-    .bookmarks.map(b => b.id), ["4", "3", "2"]);
+  assert.deepEqual(retrieve(tree, exclude, null).bookmarks.map(b => b.id), ["2", "3", "4"]);
+  assert.deepEqual(retrieve(tree, exclude, "foundry").bookmarks.map(b => b.id), ["4", "3", "2"]);
 });
 
 test("matches all keywords across the path, title and URL; preserves ties", () => {
-  const search = (query: string) => retrieve(tree, new Set(), { tool: "search_bookmarks", query })
-    .bookmarks.map(b => b.id);
+  const search = (query: string) => retrieve(tree, new Set(), query).bookmarks.map(b => b.id);
   assert.deepEqual(search("  ＦＯＵＮＤＲＹ  "), ["1", "4", "3", "2"]);
   assert.deepEqual(search("dOcS example.org   LEARN"), ["2"]);
   assert.deepEqual(search("foundry missing"), []);
@@ -37,10 +34,10 @@ test("matches all keywords across the path, title and URL; preserves ties", () =
 
 test("rejects blank or oversized searches and invalid limits instead of listing everything", () => {
   for (const query of ["", " \t ", "a".repeat(201)]) {
-    assert.throws(() => retrieve(tree, new Set(), { tool: "search_bookmarks", query }), RangeError);
+    assert.throws(() => retrieve(tree, new Set(), query), RangeError);
   }
   for (const limit of [-1, 0, 0.5, 26, NaN]) {
-    assert.throws(() => retrieve(tree, new Set(), { tool: "list_bookmarks", limit }), RangeError);
+    assert.throws(() => retrieve(tree, new Set(), null, limit), RangeError);
   }
 });
 
@@ -48,11 +45,11 @@ test("caps results after ranking and reports whether more exist", () => {
   const many = Array.from({ length: 25 }, (_, i) => ({
     id: `${i + 1}`, title: i === 24 ? "Azure" : "About Azure", url: "https://example.org/",
   }));
-  const top = retrieve(many, new Set(), { tool: "search_bookmarks", query: "azure" });
+  const top = retrieve(many, new Set(), "azure");
   assert.equal(top.bookmarks.length, 10);
   assert.equal(top.bookmarks[0]?.id, "25");
   assert.equal(top.truncated, true);
-  const all = retrieve(many, new Set(), { tool: "list_bookmarks", limit: 25 });
+  const all = retrieve(many, new Set(), null, 25);
   assert.equal(all.bookmarks.length, 25);
   assert.equal(all.truncated, false);
 });
@@ -61,7 +58,7 @@ test("omits malformed, non-web and embedded-credential URLs", () => {
   const urls = ["invalid", "edge://favorites", "javascript:void(0)", "file:///example",
     "https://user@example.org", "https://example.org/"];
   const nodes = urls.map((url, i) => ({ id: `${i + 1}`, title: "Site", url }));
-  assert.deepEqual(retrieve(nodes, new Set(), { tool: "list_bookmarks" }).bookmarks,
+  assert.deepEqual(retrieve(nodes, new Set(), null).bookmarks,
     [{ id: "6", title: "Site", url: "https://example.org/" }]);
 });
 
@@ -110,7 +107,7 @@ test("private access paths stay local without changing the original bookmarks", 
   ];
   const nodes = urls.map((url, i) => ({ id: String(i + 1), title: "Private", url }));
   assert.deepEqual(exportFavorites(nodes, new Set()), { count: 0, body: "" });
-  const local = retrieve(nodes, new Set(), { tool: "search_bookmarks", query: "Private" });
+  const local = retrieve(nodes, new Set(), "Private");
   assert.deepEqual(local.bookmarks.map(b => b.url), urls);
 });
 

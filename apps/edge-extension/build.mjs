@@ -3,6 +3,8 @@ import { posix } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
 
+process.chdir(import.meta.dirname);
+
 // App ID of the BrowserIQ.zip that users upload in Copilot. WIQD environments get their own ID when provisioned.
 const PLUGIN_ID = "d1d21cf0-22c2-4c1d-9e4c-bb4cdce5628b";
 const PLUGIN = "../copilot-plugin/appPackage";
@@ -10,6 +12,7 @@ const PLUGIN = "../copilot-plugin/appPackage";
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
 await build({
+  absWorkingDir: import.meta.dirname,
   entryPoints: {
     popup: "src/popup.ts",
     background: "src/sync-worker.ts",

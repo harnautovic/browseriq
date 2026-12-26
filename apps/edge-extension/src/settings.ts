@@ -1,8 +1,8 @@
-import { folders } from "@browseriq/shared/bookmarks";
+import { folders } from "./bookmarks.ts";
 import { del, get, set } from "idb-keyval";
 import { readExclusions } from "./exclusions.ts";
 import {
-  describe, FILE_NAME, FOLDER_KEY, light, READ_WRITE, readSync, type SyncStatus, type WorkerRequest,
+  copyExists, describe, FILE_NAME, FOLDER_KEY, light, READ_WRITE, readSync, type SyncStatus, type WorkerRequest,
 } from "./sync-state.ts";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -77,6 +77,10 @@ choose.addEventListener("click", busy(async () => {
     error.textContent = "BrowserIQ needs permission to save files in that folder. Choose it again and allow editing.";
     return;
   }
+  if (await copyExists(picked)) {
+    error.textContent = `This folder already contains ${FILE_NAME}. Choose a new, private folder to keep the existing file safe.`;
+    return;
+  }
   folder = picked;
   await set(FOLDER_KEY, picked);
   await chrome.storage.local.set({ sync: { setup: crypto.randomUUID(), folder: picked.name, state: "waiting" } });
@@ -110,8 +114,8 @@ stop.addEventListener("click", busy(async () => {
     }
   }
   render(undefined);
-  if (!deleted && handle) {
-    error.textContent = `Syncing is off, but BrowserIQ couldn't delete the copy. Delete ${FILE_NAME} from “${handle.name}” in OneDrive.`;
+  if (!deleted) {
+    error.textContent = `Syncing is off, but BrowserIQ couldn't delete the copy. Check OneDrive for ${FILE_NAME} and delete it there.`;
   }
 }));
 
@@ -138,6 +142,7 @@ async function loadFolders() {
       return { entry, checkbox };
     });
     const refresh = () => {
+      choose.disabled = false;
       for (const { entry, checkbox } of rows) {
         const inherited = entry.parents.some(parent => excluded.has(parent.id));
         checkbox.disabled = inherited;
@@ -147,6 +152,7 @@ async function loadFolders() {
     refresh();
     for (const { entry, checkbox } of rows) {
       checkbox.addEventListener("change", async () => {
+        choose.disabled = true;
         if (checkbox.checked) excluded.delete(entry.id);
         else excluded.add(entry.id);
         try {

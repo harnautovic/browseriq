@@ -16,30 +16,38 @@
         <span class="subtitle">Settings</span>
       </header>
       <main>
-        <p class="lead">Search your Edge favorites on this device. To use them in Microsoft 365 Copilot Chat,
-          keep a copy in a OneDrive folder you choose.</p>
+        <p class="lead">Search your favorites from the BrowserIQ icon in Edge. For local search only, stop
+          after step 1. Steps 2 and 3 add Microsoft 365 Copilot Chat.</p>
+
+        <section class="panel" aria-labelledby="folders-title">
+          <h2 id="folders-title"><span class="num" aria-hidden="true">1</span>Folders BrowserIQ can use</h2>
+          <p>Untick a folder to leave it and all its subfolders out of searches and the Copilot copy.</p>
+          <div id="folders" role="group" aria-labelledby="folders-title"></div>
+          <p role="alert" id="folder-error"></p>
+        </section>
 
         <section class="panel" aria-labelledby="copy-title">
-          <h2 id="copy-title"><span class="num" aria-hidden="true">1</span>Copilot copy in OneDrive</h2>
+          <h2 id="copy-title"><span class="num" aria-hidden="true">2</span>Copilot copy in OneDrive</h2>
           <fieldset id="controls" disabled>
             <div class="state" id="copy-state" data-state="off">
               <span class="led" aria-hidden="true"></span>
               <p id="state" role="status"></p>
             </div>
-            <p id="copy-warning" hidden><b>Before you sync:</b> Untick folders with sensitive favorites below.
-              BrowserIQ filters links, but it can't catch every secret. Choose a private OneDrive folder.</p>
+            <p id="copy-warning" hidden><b>Before you sync:</b> Untick folders with sensitive favorites above.
+              BrowserIQ copies favorites from all ticked folders, not just search results.
+              It filters links but can't catch every secret. Choose a new, private folder in OneDrive.</p>
             <div class="row">
-              <button id="choose" type="button" aria-describedby="copy-warning" hidden>Choose OneDrive folder</button>
+              <button id="choose" type="button" aria-describedby="copy-warning" disabled hidden>Choose OneDrive folder</button>
               <button id="now" type="button" hidden>Update now</button>
               <button class="silver danger" id="stop" type="button" hidden>Stop and delete the copy</button>
             </div>
           </fieldset>
           <p role="alert" id="error"></p>
           <details open>
-            <summary>Before you start</summary>
+            <summary>Folder access and privacy</summary>
             <ul>
-              <li>Choose or create a folder inside OneDrive, for example
-                <b>OneDrive - Microsoft › Documents › BrowserIQ</b>. BrowserIQ can't check where the folder is.</li>
+              <li>Use a folder such as <b>OneDrive › Documents › BrowserIQ</b>. BrowserIQ can't check
+                where the folder is or who can read it.</li>
               <li>Microsoft 365 search can find the copy for other prompts, even when the BrowserIQ skill isn't used.</li>
               <li>When Edge asks, let BrowserIQ edit files in that folder.</li>
               <li>After Edge restarts, BrowserIQ may show a <b>!</b> on its icon. Come back here and choose
@@ -61,7 +69,7 @@
         </section>
 
         <section class="panel" aria-labelledby="ask-title">
-          <h2 id="ask-title"><span class="num" aria-hidden="true">2</span>Add BrowserIQ to Copilot</h2>
+          <h2 id="ask-title"><span class="num" aria-hidden="true">3</span>Add BrowserIQ to Copilot</h2>
           <ol class="steps">
             <li>Choose <b>Save BrowserIQ plugin</b>. Edge saves <b>BrowserIQ.zip</b>, usually to your Downloads
               folder. Don't unzip it.</li>
@@ -80,12 +88,6 @@
             instead.</p>
         </section>
 
-        <section class="panel" aria-labelledby="folders-title">
-          <h2 id="folders-title"><span class="num" aria-hidden="true">3</span>Folders BrowserIQ can use</h2>
-          <p>Untick a folder to leave it and all its subfolders out of searches and the Copilot copy.</p>
-          <div id="folders" role="group" aria-labelledby="folders-title"></div>
-          <p role="alert" id="folder-error"></p>
-        </section>
       </main>
       <footer class="statusbar">
         <span>BrowserIQ <span id="version"></span> · First version tested with Microsoft Edge 159 on Windows 11 and

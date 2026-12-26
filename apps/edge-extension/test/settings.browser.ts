@@ -84,8 +84,9 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
     const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("OneDrive");
     try {
       return await (await (await folder.getFileHandle("BrowserIQ Favorites.md")).getFile()).text();
-    } catch {
-      return "";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "NotFoundError") return "";
+      throw error;
     }
   });
   const status = () => page.evaluate(async () => (await chrome.storage.local.get("sync")).sync);
@@ -96,6 +97,18 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   const choose = page.getByRole("button", { name: "Choose OneDrive folder" });
   const warning = page.getByText(/Untick folders with sensitive favorites/);
   assert.ok(await warning.isVisible());
+  await page.evaluate(async () => {
+    const folder = await window.showDirectoryPicker();
+    const existing = await folder.getFileHandle("BrowserIQ Favorites.md", { create: true });
+    const writer = await existing.createWritable();
+    await writer.write("Existing notes");
+    await writer.close();
+  });
+  await choose.click();
+  await page.locator("#error").getByText(/already contains/).waitFor();
+  assert.equal(await status(), undefined);
+  assert.equal(await file(), "Existing notes");
+  await page.evaluate(async () => (await window.showDirectoryPicker()).removeEntry("BrowserIQ Favorites.md"));
   await choose.click();
   await page.getByRole("status").getByText(/^On\. 2 favorites in “OneDrive”, updated /).waitFor();
   assert.ok(await warning.isHidden());

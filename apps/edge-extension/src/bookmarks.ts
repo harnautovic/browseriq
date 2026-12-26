@@ -1,25 +1,25 @@
-import {
-  DEFAULT_LIMIT, MAX_LIMIT, MAX_QUERY_LENGTH,
-  type Bookmark, type BookmarkRequest, type BookmarkResult,
-} from "./index.ts";
+export const MAX_LIMIT = 25;
+export const MAX_QUERY_LENGTH = 200;
 
-interface Node {
+interface Entry {
   id: string;
   title: string;
+}
+
+interface Node extends Entry {
   url?: string;
   children?: readonly Node[];
 }
 
-interface Folder {
-  id: string;
-  title: string;
+interface Bookmark extends Entry {
+  url: string;
 }
 
 function* walk(
   nodes: readonly Node[],
   excluded: ReadonlySet<string>,
-  parents: readonly Folder[] = [],
-): Generator<{ node: Node; parents: readonly Folder[] }> {
+  parents: readonly Entry[] = [],
+): Generator<{ node: Node; parents: readonly Entry[] }> {
   for (const node of nodes) {
     if (excluded.has(node.id)) continue;
     if (node.id !== "0") yield { node, parents };
@@ -46,7 +46,7 @@ function webUrl(raw: string) {
 
 const normalize = (value: string) => value.normalize("NFKC").toLowerCase().trim();
 
-function rank(bookmark: Bookmark, parents: readonly Folder[], terms: string[], phrase: string) {
+function rank(bookmark: Bookmark, parents: readonly Entry[], terms: string[], phrase: string) {
   const title = normalize(bookmark.title);
   const url = normalize(bookmark.url);
   const path = parents.map(folder => normalize(folder.title));
@@ -60,20 +60,18 @@ function rank(bookmark: Bookmark, parents: readonly Folder[], terms: string[], p
   return score;
 }
 
+// Only an explicit "Show all" (null) lists favorites. A blank search must not.
 export function retrieve(
   tree: readonly Node[],
   excluded: ReadonlySet<string>,
-  request: BookmarkRequest,
-): BookmarkResult {
-  if (request.tool !== "search_bookmarks" && request.tool !== "list_bookmarks") {
-    throw new TypeError("Unknown bookmark operation.");
-  }
-  const limit = request.limit ?? DEFAULT_LIMIT;
+  query: string | null,
+  limit = 10,
+) {
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
     throw new RangeError(`Choose between 1 and ${MAX_LIMIT} results.`);
   }
-  const phrase = request.tool === "search_bookmarks" ? normalize(request.query) : "";
-  if (request.tool === "search_bookmarks" && (!phrase || request.query.length > MAX_QUERY_LENGTH)) {
+  const phrase = query === null ? "" : normalize(query);
+  if (query !== null && (!phrase || query.length > MAX_QUERY_LENGTH)) {
     throw new RangeError(`Enter 1 to ${MAX_QUERY_LENGTH} characters to search.`);
   }
   const terms = [...new Set(phrase.split(/\s+/))];
@@ -84,9 +82,9 @@ export function retrieve(
     if (!url) continue;
 
     const bookmark = { id: node.id, title: node.title, url: url.href };
-    const score = request.tool === "search_bookmarks" ? rank(bookmark, parents, terms, phrase) : 1;
+    const score = query === null ? 1 : rank(bookmark, parents, terms, phrase);
     if (score > 0) matches.push({ bookmark, score });
-    if (request.tool === "list_bookmarks" && matches.length > limit) break;
+    if (query === null && matches.length > limit) break;
   }
   matches.sort((a, b) => b.score - a.score);
   return {
@@ -147,7 +145,7 @@ function shareable(url: URL) {
   return url.href;
 }
 
-export interface FavoritesExport {
+interface FavoritesExport {
   readonly count: number;
   readonly body: string;
 }
