@@ -79,9 +79,10 @@ installs the plugin and later updates it in place.
   doesn't qualify. Copilot decides when to load the skill.
 - For a search, Copilot shortlists up to 10 favorites and opens them with your
   existing access to check what they contain. It leaves out pages that don't
-  fit and shows the full, clickable link for the rest. It can read SharePoint,
-  OneDrive and Teams content and, if your organization allows web search,
-  public pages. Apps with a separate sign-in are matched by title only.
+  fit and links the title of each remaining one to its page, with the site
+  name shown. It can read SharePoint, OneDrive and Teams content and, if your
+  organization allows web search, public pages. Apps with a separate sign-in
+  are matched by title only.
 - For manual use only, turn off
   [Let Copilot use this skill automatically](https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot)
   and select `browseriq` for each lookup. **Microsoft 365 search can still

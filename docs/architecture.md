@@ -47,7 +47,8 @@ flowchart LR
 The [skill](../apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md)
 instructs Copilot to find that file using the user's existing permissions,
 treat its contents as data, shortlist up to 10 favorites, check the pages it
-can open with the user's access and return the matches with full links.
+can open with the user's access and return the matches as clickable title
+links with their site names.
 There is no BrowserIQ backend or dedicated agent.
 
 ## Build notes

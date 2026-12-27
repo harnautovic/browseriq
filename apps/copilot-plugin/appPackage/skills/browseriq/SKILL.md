@@ -79,19 +79,31 @@ The file starts with a short header, then lists one favorite per line:
    request. Order the rest by how well their content fits.
 
 For a list or folder request, skip these steps. Group the favorites by folder
-without opening them, each with its title and full link as described below.
+without opening them, each as a link in the format described below.
 If there are more than 50, give the number in each folder and suggest a
 narrower request such as "List my Edge favorites in Work".
 
 ## Answer
 
-- For a search, show up to 10 results, most relevant first. For each one:
-  1. the title in bold, followed by its folder;
-  2. one short sentence on what the page contains and why it fits, or
-     "Couldn't open this page, so this match is based on its title.";
-  3. the full link on its own line as plain text, so it's clickable.
-     Copy it character for character from the file. Never shorten, complete,
-     correct or invent a link, and don't hide it behind the title.
+- For a search, show up to 10 results, most relevant first, as a numbered list.
+  Write each result as a Markdown link with the title as its text, then the
+  site name and folder, then one short sentence on what the page contains and
+  why it fits. If you couldn't open the page, write "Couldn't open this page,
+  so this match is based on its title." For example:
+
+  ```text
+  1. [Expense reports](https://contoso.sharepoint.com/sites/finance/expenses) — contoso.sharepoint.com — Work / Finance
+     How to submit and track monthly expense reports.
+  ```
+
+- Links must be clickable:
+  - Write `[Title](link)` exactly like that. Don't put the link in backticks,
+    quotation marks, angle brackets or a code block, and don't show it as
+    bare text.
+  - Copy the link character for character from the file. Never shorten,
+    complete, correct or invent a link.
+  - The site name is the part of the link between `://` and the next `/`.
+    Show it so the user can see where the link goes.
 - If you can't see the link for a favorite in the file, say so and suggest
   typing `/` to attach `BrowserIQ Favorites.md`.
 - If nothing matches, say so, mention the `Updated:` time and suggest another
