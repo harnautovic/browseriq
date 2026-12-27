@@ -74,7 +74,8 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
       parentId: work.id, title: "Expense *reports*", url: "https://contoso.example/expenses?view=mine&access_token=s3cret",
     });
     await chrome.bookmarks.create({
-      parentId: work.id, title: "Single-use link", url: "https://contoso.example/magic-link/temporary",
+      parentId: work.id, title: "Single-use link",
+      url: "https://contoso.example/sign-in/eyJhbGciOiJub25lIn0.eyJzdWIiOiJkZW1vIn0.temporary",
     });
     const hidden = await chrome.bookmarks.create({ title: "Private" });
     await chrome.bookmarks.create({ parentId: hidden.id, title: "Bank", url: "https://bank.example/" });
@@ -135,7 +136,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Work"));
   assert.ok(text.includes("- Bank — <https://bank.example/> — Private"));
   assert.ok(!text.includes("s3cret"));
-  assert.ok(!text.includes("Single-use link") && !text.includes("magic-link"));
+  assert.ok(!text.includes("Single-use link") && !text.includes("eyJ"));
   assert.match(await page.getByRole("status").innerText(), /1 skipped · 1 modified/);
   await page.getByText("View skipped and modified favorites").click();
   const details = page.locator("#review-list");

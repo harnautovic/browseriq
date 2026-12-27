@@ -29,23 +29,26 @@ delete the copy** in BrowserIQ's settings, then remove the extension.
 
 ### What the [export filter](apps/edge-extension/src/bookmarks.ts) removes
 
+Links are copied exactly as saved in Edge, apart from clear secrets:
+
 - Favorites outside explicitly approved OneDrive folders. Approval never
   extends to subfolders. An earlier setup without approvals pauses for review.
 - Non-HTTP(S) links and URLs with embedded usernames or passwords.
-- Entire favorites with likely private access paths, such as password resets
-  and one-time sign-ins, recognized Slack webhooks and private calendar feeds,
-  or paths or fragments that can't be decoded.
-- Query parameters with suspicious names or values, and fragments containing
-  `=` or suspicious values. Checks include Teams meeting passcodes, bearer
-  credentials, JWT-like strings and long opaque values. When a title repeats
+- Entire favorites with a sign-in token (JWT) in the path, recognized Slack
+  webhooks and private calendar feeds.
+- Query parameters named `token`, `access_token`, `id_token`, `refresh_token`,
+  `client_secret`, `secret`, `password`, `passwd`, `pwd` or `api_key`, storage
+  signatures (`sig`, `signature`, `X-Amz-Signature`/`Credential`/`Security-Token`,
+  `X-Goog-Signature`/`Credential`), Teams meeting passcodes and values
+  containing a JWT. Fragments with these are removed. When a title repeats
   the exact URL, the filtered URL replaces it.
 
-Recognized SharePoint, OneDrive, Google Docs and GitHub commit identifiers
-are exempt from the long-value check on specific paths, not across the site.
-BrowserIQ can't tell whether a sharing link grants access. Keep the copy
-private. The filter can miss secrets or break legitimate links. Titles and
-folder names aren't generally scanned for secrets. Earlier copies may remain
-in OneDrive history.
+BrowserIQ doesn't guess whether other IDs in a link are secret. Guessing broke
+ordinary SharePoint, Power BI and Viva Engage links. Sharing links, document
+IDs and tracking parameters are copied as saved. Some sharing links grant
+access to whoever has them, so keep the copy private and leave folders with
+personal or confidential favorites unticked. Titles and folder names aren't
+scanned for secrets. Earlier copies may remain in OneDrive history.
 
 ### Copilot limits
 

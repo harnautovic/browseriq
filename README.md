@@ -66,10 +66,11 @@ instead. Remove an older BrowserIQ skill before uploading a replacement.
 ## Control what Copilot uses
 
 - The copy includes all eligible favorites in selected folders, not just
-  search results. Some sharing links grant access to whoever has them.
-  BrowserIQ [filters links](SECURITY.md#controls) but can't catch every secret.
-  Choose **View skipped and modified favorites** in settings to see what
-  changed and why. This list stays on your device.
+  search results, with links as saved in Edge. Some sharing links grant
+  access to whoever has them. BrowserIQ only [removes clear secrets](SECURITY.md#controls),
+  such as access tokens and passwords in links, so leave folders with personal
+  or confidential favorites unticked. Choose **View skipped and modified favorites**
+  in settings to see what changed and why. This list stays on your device.
 - The [skill](apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md) asks
   Copilot to act only on a current BrowserIQ lookup or a request about your
   own Edge bookmarks. Opt-outs take priority. A mention or "show more" alone

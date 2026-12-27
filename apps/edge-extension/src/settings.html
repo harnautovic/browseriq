@@ -46,7 +46,7 @@
             </div>
             <p id="copy-warning" hidden><b>Before you sync:</b> Tick only folders you want in OneDrive above.
               The copy includes sharing links, not just search results. Some links grant access themselves.
-              BrowserIQ can't catch every secret. Use a private OneDrive folder.</p>
+              BrowserIQ removes only clear secrets, such as tokens and passwords. Use a private OneDrive folder.</p>
             <div class="row">
               <button id="choose" type="button" aria-describedby="copy-warning" disabled hidden>Choose OneDrive folder</button>
               <button id="now" type="button" hidden>Update now</button>
@@ -75,7 +75,8 @@
             <summary>What the copy contains</summary>
             <ul>
               <li>Titles, links and selected folder names for favorites directly inside folders ticked under OneDrive.</li>
-              <li>BrowserIQ removes suspicious link parameters and skips links that look like private access links.
+              <li>Links are copied as saved. BrowserIQ removes clear secrets, such as access tokens and
+                passwords, and skips webhooks, private calendar feeds and links with sign-in tokens.
                 Your originals in Edge don't change.</li>
               <li>The file is called <b>BrowserIQ Favorites.md</b>. OneDrive stores and protects it like your other
                 files. Anyone you share the folder with can read it.</li>

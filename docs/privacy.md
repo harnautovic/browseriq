@@ -43,15 +43,18 @@ It leaves out:
 
 - favorites in unticked folders, and unticked ancestors' names;
 - links that aren't `http` or `https`, or that contain a user name or password;
-- entire favorites whose link paths look like private access links, such as
-  password resets, Slack webhooks and private calendar feeds;
-- query parameters with suspicious names or values and fragments that look
-  sensitive. A filtered link may no longer work outside Edge.
+- entire favorites with a sign-in token in the link path, Slack webhooks and
+  private calendar feeds;
+- clear secrets in links, such as `access_token`, `password` and `api_key`
+  parameters, storage signatures and Teams meeting passcodes. Such a link may
+  no longer work outside Edge.
 
-The filter can't identify every secret in a link, title or folder name.
-Sharing links can grant access themselves. The local review shows skipped
-and modified favorites from selected folders, with reasons. BrowserIQ
-doesn't save the list or include it in the file.
+Everything else is copied exactly as saved, including sharing links and
+document IDs. BrowserIQ can't tell which links are confidential or grant
+access themselves. Keep personal or confidential favorites in a folder you
+leave unticked. The local review shows skipped and modified favorites from
+selected folders, with reasons. BrowserIQ doesn't save the list or include
+it in the file.
 
 Earlier setups without explicit folder choices pause until you select
 folders and choose **Resume syncing**. Pausing doesn't delete the existing
