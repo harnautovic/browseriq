@@ -98,6 +98,7 @@ export function retrieve(
 const SECRET_PARAMETERS = new Set([
   "token", "accesstoken", "idtoken", "refreshtoken", "clientsecret", "secret",
   "password", "passwd", "pwd", "apikey",
+  "sessionid", "sessiontoken", "sessionkey", "jsessionid", "phpsessid",
   "sig", "signature", "xamzsignature", "xamzcredential", "xamzsecuritytoken", "xgoogsignature", "xgoogcredential",
 ]);
 const JWT = /eyJ[\w-]+\.eyJ[\w-]+\./;
@@ -114,23 +115,33 @@ function plain(text: string) {
 
 const secret = (name: string, value: string) =>
   SECRET_PARAMETERS.has(name.toLowerCase().replace(/[-_]/g, "")) || JWT.test(value);
+// A sign-in redirect carries a long one-time code next to state. A short code, such as a country, is ordinary.
+const signInCode = (params: URLSearchParams) => (params.get("code")?.length ?? 0) >= 16 && params.has("state");
+// Decodes escaped ASCII only, which is all a JWT is made of, so one malformed escape can't hide a token.
+const decoded = (text: string) => text.replace(/%([0-7][\da-f])/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)));
 
 function filterLink(url: URL) {
   const host = url.hostname;
+  // Java servers can put the session ID in the path. The page is the same without it.
+  if (/;jsessionid=/i.test(url.pathname)) url.pathname = url.pathname.replace(/;jsessionid=[^/;]*/gi, "");
   const path = url.pathname;
   // Removing part of a path could point to a different resource. Skip the whole favorite instead.
   if (/^hooks\.slack(?:-gov)?\./.test(host) && /^\/(?:services|triggers|workflows)\//i.test(path)) {
     return "Slack webhook";
   }
   if (/\.ics$/i.test(path) && /\/(?:private[-/]|owa\/calendar\/)/i.test(path)) return "Private calendar feed";
-  if (JWT.test(path)) return "Sign-in token in link";
   // Sign-in redirects can put tokens in the fragment, also after an app route such as #/callback?.
   const fragment = new URLSearchParams(url.hash.slice(1).replaceAll("?", "&"));
-  if ([...fragment].some(([name, value]) => secret(name, value))) url.hash = "";
+  if (signInCode(fragment) || [...fragment].some(([name, value]) => secret(name, value))) url.hash = "";
+  const callback = signInCode(url.searchParams);
   const teamsMeeting = /^teams\./.test(host) && /^\/(?:meet|l\/meetup-join)\//i.test(path);
   for (const [name, value] of [...url.searchParams]) {
-    if (secret(name, value) || (teamsMeeting && name.toLowerCase() === "p")) url.searchParams.delete(name, value);
+    if (secret(name, value) || (callback && name === "code") || (teamsMeeting && name.toLowerCase() === "p")) {
+      url.searchParams.delete(name, value);
+    }
   }
+  // Checked last, on the decoded link, so a token in the path, encoded as %2E or left anywhere else is caught.
+  if (JWT.test(decoded(url.href))) return "Sign-in token in link";
   return undefined;
 }
 

@@ -34,11 +34,14 @@ Links are copied exactly as saved in Edge, apart from clear secrets:
 - Favorites outside explicitly approved OneDrive folders. Approval never
   extends to subfolders. An earlier setup without approvals pauses for review.
 - Non-HTTP(S) links and URLs with embedded usernames or passwords.
-- Entire favorites with a sign-in token (JWT) in the path, recognized Slack
-  webhooks and private calendar feeds.
+- Entire favorites with a sign-in token (JWT) anywhere in the link, also when
+  percent-encoded, recognized Slack webhooks and private calendar feeds.
 - Query parameters named `token`, `access_token`, `id_token`, `refresh_token`,
-  `client_secret`, `secret`, `password`, `passwd`, `pwd` or `api_key`, storage
-  signatures (`sig`, `signature`, `X-Amz-Signature`/`Credential`/`Security-Token`,
+  `client_secret`, `secret`, `password`, `passwd`, `pwd` or `api_key`, session
+  IDs (`session_id`, `session_token`, `session_key`, `JSESSIONID`, `PHPSESSID`
+  and `;jsessionid=` in the path), sign-in codes (a long `code` next to
+  `state`), storage signatures (`sig`, `signature`,
+  `X-Amz-Signature`/`Credential`/`Security-Token`,
   `X-Goog-Signature`/`Credential`), Teams meeting passcodes and values
   containing a JWT. Fragments with these are removed. When a title repeats
   the exact URL, the filtered URL replaces it.

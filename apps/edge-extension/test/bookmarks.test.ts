@@ -117,6 +117,7 @@ test("ordinary work links are copied exactly as saved", () => {
     `https://docs.google.com/document/d/${id}/edit`,
     `https://github.com/example/demo/commit/${"abcdef01".repeat(5)}`,
     "https://example.org/?author=demo&authuser=1&pageToken=next",
+    "https://example.org/stores?code=US&state=WA",
   ];
   const exported = exportWork(urls.map((url, i) => ({ id: String(i + 1), title: "Document", url })));
   assert.deepEqual(exported.body.split("\n").map(line => line.split(" — ")[1]), urls);
@@ -143,4 +144,24 @@ test("webhooks, private feeds and sign-in tokens stay local; Teams passcodes are
   assert.equal(exported.modified.length, 2);
   assert.doesNotMatch(JSON.stringify(exported), /temporary/);
   assert.doesNotMatch(favoritesDocument(exported, new Date()), /Slack|Calendar|webhook/);
+});
+
+test("session IDs, sign-in codes and encoded sign-in tokens never reach the copy", () => {
+  const jwt = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJkZW1vIn0.temporary";
+  const exported = exportWork([
+    { id: "1", title: "Portal", url: "https://example.org/app/home;jsessionid=temporary?tab=2" },
+    { id: "2", title: "List", url: "https://example.org/list?session_id=temporary&PHPSESSID=temporary&sort=new" },
+    { id: "3", title: "Callback", url: "https://example.org/cb?code=temporary-temporary&state=xyz" },
+    { id: "4", title: "Implicit", url: "https://example.org/cb#code=temporary-temporary&state=xyz" },
+    { id: "5", title: "Encoded", url: `https://example.org/sign-in/${jwt.replaceAll(".", "%2E")}?bad=%E0%A4%A` },
+  ]);
+  assert.equal(exported.body, [
+    "- Portal — https://example.org/app/home?tab=2 — Work",
+    "- List — https://example.org/list?sort=new — Work",
+    "- Callback — https://example.org/cb?state=xyz — Work",
+    "- Implicit — https://example.org/cb — Work",
+  ].join("\n"));
+  assert.deepEqual(exported.skipped, ["Encoded — example.org — Sign-in token in link"]);
+  assert.equal(exported.modified.length, 4);
+  assert.doesNotMatch(JSON.stringify(exported), /temporary/);
 });

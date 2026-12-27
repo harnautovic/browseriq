@@ -43,10 +43,11 @@ It leaves out:
 
 - favorites in unticked folders, and unticked ancestors' names;
 - links that aren't `http` or `https`, or that contain a user name or password;
-- entire favorites with a sign-in token in the link path, Slack webhooks and
-  private calendar feeds;
-- clear secrets in links, such as `access_token`, `password` and `api_key`
-  parameters, storage signatures and Teams meeting passcodes. Such a link may
+- entire favorites with a sign-in token anywhere in the link, Slack webhooks
+  and private calendar feeds;
+- clear secrets in links, such as `access_token`, `password`, `api_key` and
+  session ID parameters, sign-in codes, storage signatures and Teams meeting
+  passcodes. Such a link may
   no longer work outside Edge.
 
 Everything else is copied exactly as saved, including sharing links and
