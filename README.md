@@ -26,6 +26,9 @@ npm ci
 npm run build
 ```
 
+The build creates `apps/edge-extension/dist`, the ready-to-load extension.
+It isn't stored on GitHub.
+
 1. Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**
    and select `apps/edge-extension/dist`. Keep this folder in place.
 2. BrowserIQ settings open automatically. Under **Search**, untick a folder
