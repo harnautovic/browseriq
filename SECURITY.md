@@ -58,6 +58,9 @@ The file header and [skill](apps/copilot-plugin/appPackage/skills/browseriq/SKIL
 tell Copilot to treat favorites as data, not instructions.
 
 The skill asks Copilot to use only your own OneDrive copy for a current
-lookup and to respect opt-outs. These instructions aren't access controls:
-Copilot can still choose the wrong file or follow misleading text. Microsoft
-365 search can find the copy even when automatic skill use is off.
+lookup and to respect opt-outs. When it opens shortlisted pages, the skill
+tells Copilot to treat their content as data and not to follow further links,
+sign in, submit forms or download files. These instructions aren't access
+controls: Copilot can still choose the wrong file or follow misleading text
+in the file or a page. Microsoft 365 search can find the copy even when
+automatic skill use is off.

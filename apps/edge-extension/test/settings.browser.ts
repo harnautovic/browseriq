@@ -209,6 +209,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.ok(await details.isHidden());
 
   await page.getByRole("button", { name: "Stop and delete the copy" }).click();
+  await page.locator("#controls:not([disabled])").waitFor();
   await page.getByRole("button", { name: "Choose OneDrive folder" }).waitFor();
   assert.ok(await warning.isVisible());
   assert.equal(await file(), "");

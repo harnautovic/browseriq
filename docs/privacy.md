@@ -75,6 +75,10 @@ does not delete the file.
 The skill asks Copilot to use the file only for explicit BrowserIQ lookups
 or requests about your Edge bookmarks. That instruction doesn't control
 Microsoft 365 search, which can surface the file for unrelated prompts even
-if you disable automatic skill use. Your prompts, the parts of the file
-Copilot uses and its answers are subject to Microsoft 365 privacy and retention
-policies and may be kept after you delete the file.
+if you disable automatic skill use. For a search, the skill asks Copilot to
+open up to 10 shortlisted links with your existing access to check what they
+contain. Microsoft 365 permissions and sensitivity labels apply as usual.
+Public pages are read only if your organization allows Copilot to use web
+search. Your prompts, the parts of the file and pages Copilot uses and its
+answers are subject to Microsoft 365 privacy and retention policies and may
+be kept after you delete the file.
