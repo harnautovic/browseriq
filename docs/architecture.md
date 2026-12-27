@@ -41,7 +41,7 @@ flowchart LR
 `BrowserIQ Favorites.md` contains an update time, count and one line per favorite:
 
 ```text
-- Title — <https://example.com/page> — Favorites bar / Work
+- Title — https://example.com/page — Favorites bar / Work
 ```
 
 The [skill](../apps/copilot-plugin/appPackage/skills/browseriq/SKILL.md)

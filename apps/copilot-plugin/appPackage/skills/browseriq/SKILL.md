@@ -51,7 +51,7 @@ Answer the lookup only from the copy the Edge extension keeps in OneDrive.
 
 The file starts with a short header, then lists one favorite per line:
 
-`- Title — <https://link> — Folder / Subfolder`
+`- Title — https://link — Folder / Subfolder`
 
 - `Updated:` is when Edge last wrote the copy. `Favorites:` is how many
   favorites are listed.

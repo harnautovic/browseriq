@@ -133,8 +133,8 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(await led(), "on");
   let text = await file();
   assert.ok(text.includes("\nFavorites: 2\n"));
-  assert.ok(text.includes("- Expense \\*reports\\* — <https://contoso.example/expenses?view=mine> — Work"));
-  assert.ok(text.includes("- Bank — <https://bank.example/> — Private"));
+  assert.ok(text.includes("- Expense \\*reports\\* — https://contoso.example/expenses?view=mine — Work"));
+  assert.ok(text.includes("- Bank — https://bank.example/ — Private"));
   assert.ok(!text.includes("s3cret"));
   assert.ok(!text.includes("Single-use link") && !text.includes("eyJ"));
   assert.match(await page.getByRole("status").innerText(), /1 skipped · 1 modified/);
@@ -168,7 +168,7 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   });
   await page.getByRole("status").getByText(/^On\. 2 favorites in /).waitFor();
   text = await file();
-  assert.ok(text.includes("- Timesheets — <https://contoso.example/time> — Work"));
+  assert.ok(text.includes("- Timesheets — https://contoso.example/time — Work"));
   assert.ok(!text.includes("bank.example") && !text.includes("new.example"));
   const child = page.getByRole("checkbox", { name: /^OneDrive .*Work \/ New folder$/ });
   assert.ok(!await child.isChecked());

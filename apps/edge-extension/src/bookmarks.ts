@@ -167,7 +167,8 @@ export function exportFavorites(tree: readonly Node[], approved: ReadonlySet<str
     const title = node.title.replaceAll(node.url, () => link);
     const folder = parents.filter(part => approved.has(part.id))
       .map(part => plain(part.title) || "Untitled folder").join(" / ");
-    lines.push(`- ${plain(title) || "Untitled favorite"} — <${link}> — ${folder}`);
+    // Bare links survive Microsoft 365's text extraction, which drops <…> as markup.
+    lines.push(`- ${plain(title) || "Untitled favorite"} — ${link} — ${folder}`);
   }
   return { count: lines.length, body: lines.join("\n"), skipped, modified };
 }

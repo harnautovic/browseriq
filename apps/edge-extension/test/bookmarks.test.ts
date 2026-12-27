@@ -65,13 +65,13 @@ test("omits malformed, non-web and embedded-credential URLs", () => {
 test("OneDrive exports only direct children of approved folders, never inferred descendants", () => {
   assert.equal(exportFavorites(tree, new Set()).count, 0);
   assert.equal(exportFavorites(tree, new Set(["a"])).count, 0);
-  assert.equal(exportFavorites(tree, new Set(["b"])).body, "- Foundry — <https://hidden.example/> — Private");
+  assert.equal(exportFavorites(tree, new Set(["b"])).body, "- Foundry — https://hidden.example/ — Private");
   const exported = exportFavorites(tree, new Set(["c"]));
   assert.equal(exported.count, 3);
   assert.equal(exported.body, [
-    "- Learn — <https://example.org/foundry> — Docs",
-    "- Foundry tips — <https://example.org/tips> — Docs",
-    "- Foundry — <https://example.org/> — Docs",
+    "- Learn — https://example.org/foundry — Docs",
+    "- Foundry tips — https://example.org/tips — Docs",
+    "- Foundry — https://example.org/ — Docs",
   ].join("\n"));
   const document = favoritesDocument(exported, new Date(Date.UTC(2026, 11, 26, 16)));
   assert.match(document, /^# BrowserIQ favorites\n/);
@@ -95,12 +95,12 @@ test("OneDrive export drops secret link parts and neutralises titles", () => {
   ];
   const lines = exportWork(nodes).body.split("\n");
   assert.deepEqual(lines.slice(0, 3), [
-    "- Line break \\<img src=x\\> \\[link\\](https://evil) \\*bold\\* — <https://example.org/a?q=azure#frag> — Work",
-    "- Callback — <https://app.example/cb> — Work",
-    "- Untitled favorite — <https://example.org/?code=3> — Work",
+    "- Line break \\<img src=x\\> \\[link\\](https://evil) \\*bold\\* — https://example.org/a?q=azure#frag — Work",
+    "- Callback — https://app.example/cb — Work",
+    "- Untitled favorite — https://example.org/?code=3 — Work",
   ]);
   assert.equal(lines.length, 4);
-  assert.equal(lines[3], `- ${"b".repeat(299)}… — <https://example.org/long> — Work`);
+  assert.equal(lines[3], `- ${"b".repeat(299)}… — https://example.org/long — Work`);
 });
 
 test("ordinary work links are copied exactly as saved", () => {
@@ -119,7 +119,7 @@ test("ordinary work links are copied exactly as saved", () => {
     "https://example.org/?author=demo&authuser=1&pageToken=next",
   ];
   const exported = exportWork(urls.map((url, i) => ({ id: String(i + 1), title: "Document", url })));
-  assert.deepEqual(exported.body.split("\n").map(line => line.split(" — ")[1]), urls.map(url => `<${url}>`));
+  assert.deepEqual(exported.body.split("\n").map(line => line.split(" — ")[1]), urls);
   assert.deepEqual([exported.skipped, exported.modified], [[], []]);
 });
 
@@ -135,9 +135,9 @@ test("webhooks, private feeds and sign-in tokens stay local; Teams passcodes are
     { id: "6", title: "Report", url: `https://example.org/report?state=Bearer%20${jwt}&page=2` },
   ]);
   assert.equal(exported.body, [
-    "- Meeting — <https://teams.microsoft.com/meet/1234567890123?view=web> — Work",
-    "- Page — <https://example.org/meet/123?p=2> — Work",
-    "- Report — <https://example.org/report?page=2> — Work",
+    "- Meeting — https://teams.microsoft.com/meet/1234567890123?view=web — Work",
+    "- Page — https://example.org/meet/123?p=2 — Work",
+    "- Report — https://example.org/report?page=2 — Work",
   ].join("\n"));
   assert.equal(exported.skipped.length, 3);
   assert.equal(exported.modified.length, 2);
