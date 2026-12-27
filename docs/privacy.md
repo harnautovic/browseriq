@@ -28,8 +28,9 @@ favorites. Removing it clears the settings, not the OneDrive file.
 
 The copy is off by default. **Search** and **OneDrive** are independent.
 Each Edge profile starts with no OneDrive folders selected. Only favorites
-directly inside folders you tick under **OneDrive** are eligible. A new
-folder needs its own tick, even if you already selected its parent.
+directly inside folders you tick under **OneDrive** are eligible. **Select all**
+ticks the folders that exist now. A new folder needs its own tick, even if
+you already selected its parent or used **Select all**.
 
 Choose a dedicated private destination. Setup stops if the folder already
 contains `BrowserIQ Favorites.md`. Once enabled, BrowserIQ reads favorites

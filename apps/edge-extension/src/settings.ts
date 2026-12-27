@@ -22,6 +22,9 @@ const stop = element<HTMLButtonElement>("stop");
 const folderControls = element<HTMLFieldSetElement>("folder-controls");
 const folderList = element("folder-rows");
 const folderError = element("folder-error");
+const syncAll = element<HTMLInputElement>("sync-all");
+const syncAllRow = element("sync-all-row");
+const chooseHint = element("choose-hint");
 const review = element<HTMLDetailsElement>("review");
 const reviewList = element("review-list");
 const syncBoxes = new Map<string, HTMLInputElement>();
@@ -35,8 +38,13 @@ function selectedIds() {
 }
 
 function updateButtons() {
-  choose.disabled = selectedIds().length === 0;
+  const ticked = selectedIds().length;
+  choose.disabled = ticked === 0;
   now.disabled = current?.state === "review" && choose.disabled;
+  chooseHint.hidden = ticked > 0 || (current !== undefined && current.state !== "review");
+  syncAllRow.hidden = syncBoxes.size === 0;
+  syncAll.checked = ticked > 0 && ticked === syncBoxes.size;
+  syncAll.indeterminate = ticked > 0 && ticked < syncBoxes.size;
 }
 
 async function showReview() {
@@ -118,6 +126,24 @@ async function saveSelection(name: string) {
   });
   report(await syncNow());
 }
+
+async function selectionChanged() {
+  updateButtons();
+  if (!current || current.state === "review") return;
+  try {
+    await saveSelection(current.folder);
+  } catch (cause) {
+    const approved = new Set(current?.folderIds);
+    for (const [id, box] of syncBoxes) box.checked = approved.has(id);
+    updateButtons();
+    throw cause;
+  }
+}
+
+syncAll.addEventListener("change", busy(async () => {
+  for (const box of syncBoxes.values()) box.checked = syncAll.checked;
+  await selectionChanged();
+}));
 
 choose.addEventListener("click", busy(async () => {
   let picked: FileSystemDirectoryHandle;
@@ -201,16 +227,7 @@ async function loadFolders() {
       copy.setAttribute("aria-label", `OneDrive ${path.textContent}`);
       copy.checked = approved.has(entry.id);
       syncBoxes.set(entry.id, copy);
-      copy.addEventListener("change", busy(async () => {
-        updateButtons();
-        if (!current || current.state === "review") return;
-        try {
-          await saveSelection(current.folder);
-        } catch (cause) {
-          copy.checked = current?.folderIds.includes(entry.id) ?? false;
-          throw cause;
-        }
-      }));
+      copy.addEventListener("change", busy(selectionChanged));
       row.append(path, checkbox, copy);
       folderList.append(row);
       return { entry, checkbox };

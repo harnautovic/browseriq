@@ -42,9 +42,10 @@ You'll need the OneDrive desktop app and a Microsoft 365 Copilot licence.
 Copilot Chat (Basic) doesn't support skills.
 
 **Nothing syncs by default.** In BrowserIQ settings, tick the folders you
-want under **OneDrive**. Tick subfolders separately. New folders start
-unticked, even inside a selected folder. New favorites saved directly in
-selected folders sync automatically. Choose separately on each device.
+want under **OneDrive**, or use **Select all**. Tick subfolders separately.
+New folders start unticked, even inside a selected folder or after
+**Select all**. New favorites saved directly in selected folders sync
+automatically. Choose separately on each device.
 
 1. Select **Choose OneDrive folder**. Create a private folder inside OneDrive
    just for BrowserIQ and allow editing. BrowserIQ keeps `BrowserIQ Favorites.md`

@@ -22,11 +22,15 @@
         <section class="panel" aria-labelledby="folders-title">
           <h2 id="folders-title"><span class="num" aria-hidden="true">1</span>Folders BrowserIQ can use</h2>
           <p><b>Search</b> stays on this device. Untick a folder to hide it and its subfolders from local search.</p>
-          <p><b>OneDrive</b> starts empty. Tick each folder you want to copy, including any subfolders.
-            New favorites in ticked folders sync automatically. New folders don't.</p>
+          <p><b>OneDrive</b> starts empty. Tick each folder you want to copy, including any subfolders, or use
+            <b>Select all</b>. New favorites in ticked folders sync automatically. New folders don't.</p>
           <fieldset id="folder-controls" aria-labelledby="folders-title">
             <div id="folders">
-              <div class="folder-row folder-head"><span>Folder</span><span>Search</span><span>OneDrive</span></div>
+              <div class="folder-head">
+                <div class="folder-row"><span>Folder</span><span>Search</span><span>OneDrive</span></div>
+                <label class="folder-row" id="sync-all-row" hidden><span>Select all</span><span></span>
+                  <input type="checkbox" id="sync-all" aria-label="Select all folders for OneDrive"></label>
+              </div>
               <div id="folder-rows"></div>
             </div>
           </fieldset>
@@ -48,6 +52,7 @@
               <button id="now" type="button" hidden>Update now</button>
               <button class="silver danger" id="stop" type="button" hidden>Stop and delete the copy</button>
             </div>
+            <p id="choose-hint" hidden>Tick at least one folder under <b>OneDrive</b> above first.</p>
           </fieldset>
           <p role="alert" id="error"></p>
           <details id="review" hidden>

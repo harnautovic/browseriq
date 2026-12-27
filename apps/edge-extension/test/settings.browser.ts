@@ -94,12 +94,24 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   assert.equal(await page.getByRole("status").textContent(), "Off. BrowserIQ isn't updating a copy.");
   assert.equal(await led(), "off");
   const choose = page.getByRole("button", { name: "Choose OneDrive folder" });
+  const hint = page.getByText("Tick at least one folder under OneDrive above first.");
+  const selectAll = page.getByRole("checkbox", { name: "Select all folders for OneDrive" });
   const warning = page.getByText(/Tick only folders you want in OneDrive/);
   assert.ok(await warning.isVisible());
   const work = page.getByRole("checkbox", { name: /^OneDrive .*Work$/ });
   const bank = page.getByRole("checkbox", { name: /^OneDrive .*Private$/ });
   await bank.waitFor();
   assert.ok(await choose.isDisabled() && !await work.isChecked() && !await bank.isChecked());
+  assert.ok(await hint.isVisible() && !await selectAll.isChecked());
+  await selectAll.check();
+  assert.ok(await work.isChecked() && await bank.isChecked() && await choose.isEnabled() && !await hint.isVisible());
+  await work.uncheck();
+  assert.ok(await selectAll.evaluate(box => (box as HTMLInputElement).indeterminate));
+  await selectAll.check();
+  assert.ok(await work.isChecked());
+  await selectAll.uncheck();
+  assert.ok(!await work.isChecked() && !await bank.isChecked() && await choose.isDisabled() && await hint.isVisible());
+  assert.equal(await status(), undefined);
   await work.check();
   await bank.check();
   await page.evaluate(async () => {

@@ -254,7 +254,7 @@ body.page {
 }
 .panel h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
 .panel p { margin: 0 0 10px; }
-.panel .row + .hint { margin: 10px 0 0; }
+.panel .row + p { margin: 10px 0 0; }
 .num {
   flex: none;
   display: grid;
@@ -301,7 +301,8 @@ summary::marker { color: var(--pink); }
   border-radius: 6px;
 }
 .folder-row > :not(:first-child) { justify-self: center; }
-.folder-head { position: sticky; top: 0; background: var(--field); font-weight: bold; }
+.folder-head { position: sticky; top: 0; z-index: 1; background: var(--field); font-weight: bold; }
+.folder-head label { font-weight: normal; cursor: pointer; border-bottom: 1px solid var(--edge); border-radius: 0; }
 #folder-rows .folder-row:hover { background: light-dark(#eef1ff, #1f2870); }
 #folders .parents { color: var(--muted); }
 #review-list { max-height: 200px; overflow: auto; overflow-wrap: anywhere; }
