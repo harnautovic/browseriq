@@ -20,17 +20,22 @@ OneDrive search can find the file independently.
 
 ## Optional WIQD provisioning
 
-You need the [WIQD CLI](https://github.com/microsoft/wiqd), signed in with the
-Microsoft 365 account whose OneDrive holds the copy.
+WIQD installs the plugin once and then updates it in place, so you don't need to
+remove and re-upload a ZIP. You need the [WIQD CLI](https://github.com/microsoft/wiqd),
+signed in with the Microsoft 365 account whose OneDrive holds the copy. Remove an
+uploaded BrowserIQ first, so you don't have two.
 
 ```powershell
-wiqd plugin validate --mode source --env local --path apps/copilot-plugin
-wiqd plugin provision --env local --path apps/copilot-plugin
+npm run plugin:update
 ```
 
-Open the **Chat** install link that `provision` prints, then ask something like
-"Find my Edge favorite about expense reports." Increase `version` in
-`manifest.json` before you provision again; it must not start with `0`.
+The first run creates the plugin. Open the **Chat** link it prints, choose
+**Add**, then ask something like "Find my Edge favorite about expense reports."
+Run it again after you change `SKILL.md` or the manifest. Copilot rejects an
+update that reuses a version, so the script first raises `TEAMS_APP_VERSION` in
+`env/.env.local` (untracked; created if missing). Then it runs
+`wiqd plugin validate --mode source` and `wiqd plugin provision` for the
+`local` environment. The repository and the ZIP keep the `package.json` version.
 
 To remove it: `wiqd plugin delete --env local --path apps/copilot-plugin --yes`.
 If WIQD reports that the title can't be found, delete the app in the

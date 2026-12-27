@@ -10,7 +10,8 @@
     "build": "npm run typecheck && node apps/edge-extension/build.mjs",
     "test": "node --test apps/*/test/*.test.ts",
     "test:browser": "node --test apps/*/test/*.browser.ts",
-    "icons": "node scripts/render-icons.ts"
+    "icons": "node scripts/render-icons.ts",
+    "plugin:update": "node scripts/update-plugin.ts"
   },
   "dependencies": {
     "idb-keyval": "^6.2.2"

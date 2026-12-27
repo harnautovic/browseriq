@@ -61,7 +61,9 @@ automatically. Choose separately on each device.
 
 If the plugin ZIP isn't accepted, choose **save just the skill file** and
 [upload `SKILL.md`](https://learn.microsoft.com/plugins/build-copilot-chat-skills#upload-the-skill)
-instead. Remove an older BrowserIQ skill before uploading a replacement.
+instead. Remove an older BrowserIQ skill before uploading a replacement. If you
+work from the source, [`npm run plugin:update`](apps/copilot-plugin/README.md#optional-wiqd-provisioning)
+installs the plugin and later updates it in place.
 
 ## Control what Copilot uses
 

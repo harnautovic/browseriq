@@ -29,9 +29,10 @@ for (const file of ["manifest.json", "style.css", "offscreen.html"]) {
 }
 await cp("src/icons", "dist/icons", { recursive: true });
 // Ship the Copilot plugin package, and its skill on its own, so the settings page can offer them as downloads.
+const { version } = JSON.parse(await readFile("../../package.json", "utf8"));
 const manifest = (await readFile(`${PLUGIN}/manifest.json`, "utf8"))
   .replaceAll("${{TEAMS_APP_ID}}", PLUGIN_ID)
-  .replaceAll("${{APP_NAME_SUFFIX}}", "");
+  .replaceAll("${{TEAMS_APP_VERSION}}", version);
 if (manifest.includes("${{")) throw new Error("plugin manifest.json has an unset ${{…}} variable");
 const app = JSON.parse(manifest);
 if (app.agentSkills.length !== 1) throw new Error("the settings page offers exactly one skill file");

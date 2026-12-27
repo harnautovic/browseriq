@@ -80,3 +80,4 @@ publish:
     writeToEnvironmentFile:
       titleId: M365_PUBLISHED_TITLE_ID
       appId: M365_PUBLISHED_APP_ID
+projectId: b83893c2-feb8-4e7f-98a5-0f932dac2dd9
