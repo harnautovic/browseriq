@@ -2,9 +2,10 @@
 
 ## Report a vulnerability
 
-Only the latest source on `main` is supported. Use **Security > Report a
-vulnerability** on GitHub if available. Otherwise, ask the maintainers for
-a private channel without posting technical details publicly.
+Only the latest source on `main` is supported.
+[Report a vulnerability privately on GitHub](https://github.com/harnautovic/browseriq/security/advisories/new).
+If you can't use the form, ask the maintainers for a private channel.
+Don't post technical details publicly.
 
 Include the affected version, browser version, impact and minimal reproduction
 using synthetic favorites. Never attach real bookmarks, tokens, profile files,

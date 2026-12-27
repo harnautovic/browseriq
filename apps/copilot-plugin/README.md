@@ -6,8 +6,7 @@ The ZIP contains the [manifest](appPackage/manifest.json), icons and one
 agent or additional Microsoft Graph permissions.
 
 The download uses a fixed app ID. Multiple people uploading it in the same
-tenant hasn't been tested. The project, privacy and license links require
-repository access while the repository is private.
+tenant hasn't been tested.
 
 ## Check the skill in Chat
 
