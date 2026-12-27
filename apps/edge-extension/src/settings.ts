@@ -1,4 +1,5 @@
 import { exportFavorites, folders } from "./bookmarks.ts";
+import { strToU8, zipSync } from "fflate";
 import { del, get, set } from "idb-keyval";
 import { readExclusions } from "./exclusions.ts";
 import {
@@ -32,6 +33,27 @@ let folder: FileSystemDirectoryHandle | undefined;
 let current: SyncStatus | undefined;
 
 element("version").textContent = chrome.runtime.getManifest().version;
+
+// The build supplies the manifest and skill as text and the two PNGs as base64.
+declare const COPILOT_FILES: Readonly<Record<string, string>>;
+
+element("plugin").addEventListener("click", () => {
+  const message = element("plugin-error");
+  message.textContent = "";
+  try {
+    const files: Record<string, Uint8Array> = {};
+    for (const [name, content] of Object.entries(COPILOT_FILES)) {
+      files[name] = name.endsWith(".png") ? strToU8(atob(content), true) : strToU8(content);
+    }
+    const link = document.createElement("a");
+    link.download = "BrowserIQ.zip";
+    link.href = URL.createObjectURL(new Blob([zipSync(files)], { type: "application/zip" }));
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    link.click();
+  } catch {
+    message.textContent = "Couldn't create the plugin ZIP. Reload this page or save just the skill file below.";
+  }
+});
 
 function selectedIds() {
   return [...syncBoxes].filter(([, box]) => box.checked).map(([id]) => id);

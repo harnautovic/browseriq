@@ -14,6 +14,7 @@
     "plugin:update": "node scripts/update-plugin.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "idb-keyval": "^6.2.2"
   },
   "devDependencies": {

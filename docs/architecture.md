@@ -60,9 +60,10 @@ There is no BrowserIQ backend or dedicated agent.
   submit `BrowserIQ-Edge.zip` with **Availability > Hidden**. Hidden means
   unlisted, not restricted to your organization. Keep the listing URL out
   of the public repo.
-- Both installs offer `copilot/BrowserIQ.zip` and `copilot/SKILL.md` for manual
-  installation. Send any [shared plugin link](../apps/copilot-plugin/README.md)
-  separately, never in the extension.
+- Edge Add-ons rejects nested archives. **Save BrowserIQ plugin** creates
+  `BrowserIQ.zip` locally from the bundled manifest, icons and skill on demand.
+  The standalone `copilot/SKILL.md` is also available offline. Send any
+  [shared plugin link](../apps/copilot-plugin/README.md) separately.
 - Run `npm run icons` with Playwright Chromium after editing the [SVGs](../assets).
 - After changing dependencies, run
   `npm install --package-lock-only --omit-lockfile-registry-resolved` to keep

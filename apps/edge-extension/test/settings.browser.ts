@@ -26,7 +26,7 @@ function unzip(zip: Buffer) {
   return files;
 }
 
-test("the Edge Add-ons ZIP contains exactly the unpacked extension at its root", async () => {
+test("the Edge Add-ons ZIP matches the unpacked extension and contains no nested archives", async () => {
   const dir = resolve("apps", "edge-extension");
   const dist = resolve(dir, "dist");
   const packaged = unzip(await readFile(resolve(dir, "BrowserIQ-Edge.zip")));
@@ -37,6 +37,10 @@ test("the Edge Add-ons ZIP contains exactly the unpacked extension at its root",
     unpacked.set(relative(dist, path).split(sep).join("/"), await readFile(path));
   }
   assert.ok(packaged.has("manifest.json"));
+  for (const [name, data] of packaged) {
+    assert.doesNotMatch(name, /\.zip$/i);
+    assert.notEqual(data.readUInt32LE(0), 0x04034b50, `Nested ZIP: ${name}`);
+  }
   assert.deepEqual(packaged, unpacked);
 });
 
