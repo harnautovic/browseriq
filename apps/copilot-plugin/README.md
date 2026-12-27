@@ -1,12 +1,14 @@
 # BrowserIQ Copilot plugin
 
-For personal use, [upload the plugin from the Edge extension](../../README.md#add-copilot-optional).
+Use a BrowserIQ plugin link from your organization or
+[upload the plugin from the Edge extension](../../README.md#add-copilot-optional), not both.
 The ZIP contains the [manifest](appPackage/manifest.json), icons and one
 [skill](appPackage/skills/browseriq/SKILL.md). It needs no connector, declarative
 agent or additional Microsoft Graph permissions.
 
-The download uses a fixed app ID. Multiple people uploading it in the same
-tenant hasn't been tested.
+The download uses a fixed app ID. For a team, share one plugin with the
+intended users and send the resulting **Chat** link. The install link from
+provisioning alone doesn't grant other people access.
 
 ## Check the skill in Chat
 

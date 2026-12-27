@@ -45,8 +45,8 @@
               <p id="state" role="status"></p>
             </div>
             <p id="copy-warning" hidden><b>Before you sync:</b> Tick only folders you want in OneDrive above.
-              The copy includes sharing links, not just search results. Some links grant access themselves.
-              BrowserIQ removes only clear secrets, such as tokens and passwords. Use a private OneDrive folder.</p>
+              OneDrive uploads a file with titles, links and folder names, not just search results.
+              Some links grant access themselves. Use a private folder.</p>
             <div class="row">
               <button id="choose" type="button" aria-describedby="copy-warning" disabled hidden>Choose OneDrive folder</button>
               <button id="now" type="button" hidden>Update now</button>
@@ -82,28 +82,32 @@
                 files. Anyone you share the folder with can read it.</li>
               <li>OneDrive uploads the file. BrowserIQ has no server.</li>
               <li>Stopping tries to delete the copy. Uninstalling the extension leaves it in OneDrive.</li>
+              <li><a href="https://github.com/harnautovic/browseriq/blob/main/docs/privacy.md" target="_blank"
+                rel="noopener noreferrer">BrowserIQ privacy policy</a></li>
             </ul>
           </details>
         </section>
 
         <section class="panel" aria-labelledby="ask-title">
           <h2 id="ask-title"><span class="num" aria-hidden="true">3</span>Add BrowserIQ to Copilot</h2>
-          <ol class="steps">
-            <li>Choose <b>Save BrowserIQ plugin</b>. Edge saves <b>BrowserIQ.zip</b>, usually to your Downloads
-              folder. Don't unzip it.</li>
-            <li>In Copilot, select <b>Plugins</b>, choose <b>Add</b> › <b>Upload</b> and pick that file. If you
-              added an older BrowserIQ skill, delete it first.</li>
-            <li>Ask in ordinary Copilot Chat, for example <b>Find my Edge favorites about expense reports</b>.
-              For each lookup, ask BrowserIQ directly or say you want to search your Edge bookmarks.</li>
-          </ol>
+          <p><b>Have a BrowserIQ plugin link?</b> Open it with your work account and choose <b>Add</b>.
+            If BrowserIQ is already in Copilot, skip installation.</p>
+          <details>
+            <summary>No plugin link? Install manually</summary>
+            <ol class="steps">
+              <li>Choose <b>Save BrowserIQ plugin</b>. Don't unzip <b>BrowserIQ.zip</b>.</li>
+              <li>In Copilot Chat, choose <b>Plugins › Add › Upload</b> and select that file.</li>
+            </ol>
+            <a class="button silver" id="plugin" href="copilot/BrowserIQ.zip" download="BrowserIQ.zip">Save BrowserIQ plugin</a>
+            <p class="hint">If Copilot won't accept the ZIP,
+              <a id="skill" href="copilot/SKILL.md" download="SKILL.md">save just the skill file</a> and upload it instead.</p>
+          </details>
           <div class="row">
-            <a class="button" id="plugin" href="copilot/BrowserIQ.zip" download="BrowserIQ.zip">Save BrowserIQ plugin</a>
-            <a class="button silver" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer">Open Copilot Chat</a>
+            <a class="button" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener noreferrer">Open Copilot Chat</a>
           </div>
+          <p>Try asking: <b>Find my Edge favorites about expense reports.</b></p>
           <p class="hint">Plugins need a Microsoft 365 Copilot licence. If Copilot doesn't find your favorites, type
-            <b>/</b> and choose <b>BrowserIQ Favorites.md</b>. If Copilot won't take the plugin,
-            <a id="skill" href="copilot/SKILL.md" download="SKILL.md">save just the skill file</a> and upload that
-            instead.</p>
+            <b>/</b> and choose <b>BrowserIQ Favorites.md</b>.</p>
         </section>
       </main>
       <footer class="statusbar">

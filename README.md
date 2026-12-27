@@ -12,10 +12,17 @@ ordinary Microsoft 365 Copilot Chat.
 copy in your OneDrive. There's no BrowserIQ server, database or separate sign-in.
 
 Tested with Microsoft Edge 159 on Windows 11 and OneDrive for work or school.
-Your organization's policies determine whether you can load extensions and
-upload Copilot plugins.
+Your organization's policies determine whether you can install extensions
+and use Copilot plugins.
 
 ## Start in Edge
+
+**Have a Microsoft Edge Add-ons link for BrowserIQ?** Open it in Edge and
+choose **Get** > **Add extension**. Skip the build below. Use only one
+installation per Edge profile.
+
+<details>
+<summary>Install from GitHub instead</summary>
 
 Install [Node.js 24 or later](https://nodejs.org/) with npm. Download and
 extract the source (**Code › Download ZIP**) or clone this repository.
@@ -26,15 +33,16 @@ npm ci
 npm run build
 ```
 
-The build creates `apps/edge-extension/dist`, the ready-to-load extension.
-It isn't stored on GitHub.
+Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**
+and select `apps/edge-extension/dist`. The build creates this folder locally.
+Keep it in place.
 
-1. Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked**
-   and select `apps/edge-extension/dist`. Keep this folder in place.
-2. BrowserIQ settings open automatically. Under **Search**, untick a folder
-   to hide it and its subfolders from local results. This doesn't change OneDrive.
-3. Open BrowserIQ from the Edge toolbar and search by title, site or folder.
-   **For local search only, you're done.**
+</details>
+
+BrowserIQ settings open automatically. Under **Search**, untick a folder
+to hide it and its subfolders from local results. Open BrowserIQ from the
+Edge toolbar and search by title, site or folder.
+**For local search only, you're done.**
 
 ## Add Copilot (optional)
 
@@ -52,9 +60,13 @@ automatically. Choose separately on each device.
    up to date there. If an earlier setup is paused, review your selections
    and choose **Resume syncing** instead. The old copy remains until you
    resume or delete it.
-2. Choose **Save BrowserIQ plugin**. In Copilot, choose **Plugins › Add › Upload**
-   and select `BrowserIQ.zip` **without unzipping it**. This is the plugin,
-   not the source ZIP. Chat may show `browseriq` without the logo.
+2. Add BrowserIQ to Copilot **once**. If it's already there, skip this step.
+   - **With a plugin link:** Open the link your organization sent you with
+     your work account and choose **Add**.
+   - **Without a link:** In BrowserIQ settings, expand **No plugin link?
+     Install manually**, then choose **Save BrowserIQ plugin**. In Copilot,
+     choose **Plugins › Add › Upload** and select `BrowserIQ.zip` as is.
+     Don't upload the Edge extension or GitHub source ZIP.
 3. Ask **"Find my Edge favorites about expense reports."** Microsoft 365
    search may take time to catch up. To use the file directly, type `/` and
    attach `BrowserIQ Favorites.md`.

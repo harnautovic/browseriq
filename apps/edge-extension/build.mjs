@@ -1,5 +1,5 @@
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { posix } from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename, posix } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
 
@@ -9,9 +9,7 @@ process.chdir(import.meta.dirname);
 const PLUGIN_ID = "d1d21cf0-22c2-4c1d-9e4c-bb4cdce5628b";
 const PLUGIN = "../copilot-plugin/appPackage";
 
-await rm("dist", { recursive: true, force: true });
-await mkdir("dist", { recursive: true });
-await build({
+const { outputFiles } = await build({
   absWorkingDir: import.meta.dirname,
   entryPoints: {
     popup: "src/popup.ts",
@@ -23,11 +21,20 @@ await build({
   format: "esm",
   platform: "browser",
   outdir: "dist",
+  write: false,
 });
+// Use the same explicit files for both installs, never a snapshot of a local folder.
+const extension = Object.fromEntries(outputFiles.map(file => [basename(file.path), file.contents]));
 for (const file of ["manifest.json", "style.css", "offscreen.html"]) {
-  await copyFile(`src/${file}`, `dist/${file}`);
+  extension[file] = await readFile(`src/${file}`);
 }
-await cp("src/icons", "dist/icons", { recursive: true });
+for (const icon of Object.values(JSON.parse(extension["manifest.json"]).icons)) {
+  extension[icon] = await readFile(`src/${icon}`);
+}
+extension["LICENSE.txt"] = await readFile("../../LICENSE");
+extension["idb-keyval-LICENCE.txt"] = await readFile(new URL("LICENCE", import.meta.resolve("idb-keyval/package.json")));
+extension["Apache-2.0.txt"] = await readFile("../../assets/Apache-2.0.txt");
+
 // Ship the Copilot plugin package, and its skill on its own, so the settings page can offer them as downloads.
 const { version } = JSON.parse(await readFile("../../package.json", "utf8"));
 const manifest = (await readFile(`${PLUGIN}/manifest.json`, "utf8"))
@@ -39,16 +46,22 @@ if (app.agentSkills.length !== 1) throw new Error("the settings page offers exac
 const skill = posix.join(app.agentSkills[0].folder, "SKILL.md");
 const files = { "manifest.json": manifest, [skill]: await readFile(`${PLUGIN}/${skill}`) };
 for (const icon of [app.icons.color, app.icons.outline]) files[icon] = await readFile(`${PLUGIN}/${icon}`);
-await mkdir("dist/copilot");
-await writeFile("dist/copilot/BrowserIQ.zip", zip(files));
-await writeFile("dist/copilot/SKILL.md", files[skill]);
+extension["copilot/BrowserIQ.zip"] = zip(files);
+extension["copilot/SKILL.md"] = files[skill];
 // The CSP blocks <img> and inline styles, so the logo is inlined as markup at build time.
 const logo = (await readFile("../../assets/logo.svg", "utf8")).trim();
 for (const file of ["popup.html", "settings.html"]) {
   const html = await readFile(`src/${file}`, "utf8");
   if (!html.includes("<!--logo-->")) throw new Error(`${file} has no <!--logo--> slot`);
-  await writeFile(`dist/${file}`, html.replace("<!--logo-->", () => logo));
+  extension[file] = html.replace("<!--logo-->", () => logo);
 }
+
+await rm("dist", { recursive: true, force: true });
+for (const [name, content] of Object.entries(extension)) {
+  await mkdir(posix.dirname(`dist/${name}`), { recursive: true });
+  await writeFile(`dist/${name}`, content);
+}
+await writeFile("BrowserIQ-Edge.zip", zip(extension));
 
 /** Deflated ZIP with a fixed timestamp, so the same sources always give the same package. */
 function zip(entries) {

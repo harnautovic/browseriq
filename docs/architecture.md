@@ -53,10 +53,16 @@ There is no BrowserIQ backend or dedicated agent.
 
 ## Build notes
 
-- Run the [build and tests](../README.md#start-in-edge) from the repository
-  root. The [build script](../apps/edge-extension/build.mjs) bundles the
-  extension and creates both `dist/copilot/BrowserIQ.zip` and the standalone
-  `SKILL.md`. [WIQD provisioning](../apps/copilot-plugin/README.md) is optional.
+- Run the [build](../README.md#start-in-edge) and [tests](../README.md#testing)
+  from the repository root. Under `apps/edge-extension`, the [build script](../apps/edge-extension/build.mjs)
+  writes the same extension to `dist` and `BrowserIQ-Edge.zip`.
+  For [Edge Add-ons](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension),
+  submit `BrowserIQ-Edge.zip` with **Availability > Hidden**. Hidden means
+  unlisted, not restricted to your organization. Keep the listing URL out
+  of the public repo.
+- Both installs offer `copilot/BrowserIQ.zip` and `copilot/SKILL.md` for manual
+  installation. Send any [shared plugin link](../apps/copilot-plugin/README.md)
+  separately, never in the extension.
 - Run `npm run icons` with Playwright Chromium after editing the [SVGs](../assets).
 - After changing dependencies, run
   `npm install --package-lock-only --omit-lockfile-registry-resolved` to keep

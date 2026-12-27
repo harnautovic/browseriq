@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readdir, readFile } from "node:fs/promises";
+import { relative, resolve, sep } from "node:path";
 import test from "node:test";
 import { crc32, inflateRawSync } from "node:zlib";
 import { chromium } from "playwright";
@@ -25,6 +25,20 @@ function unzip(zip: Buffer) {
   }
   return files;
 }
+
+test("the Edge Add-ons ZIP contains exactly the unpacked extension at its root", async () => {
+  const dir = resolve("apps", "edge-extension");
+  const dist = resolve(dir, "dist");
+  const packaged = unzip(await readFile(resolve(dir, "BrowserIQ-Edge.zip")));
+  const unpacked = new Map<string, Buffer>();
+  for (const file of await readdir(dist, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const path = resolve(file.parentPath, file.name);
+    unpacked.set(relative(dist, path).split(sep).join("/"), await readFile(path));
+  }
+  assert.ok(packaged.has("manifest.json"));
+  assert.deepEqual(packaged, unpacked);
+});
 
 test("OneDrive copy writes filtered favorites, follows changes, fails closed and deletes on stop", async t => {
   const dist = resolve("apps", "edge-extension", "dist");
@@ -52,6 +66,10 @@ test("OneDrive copy writes filtered favorites, follows changes, fails closed and
   });
   await page.goto(`chrome-extension://${id}/settings.html`);
 
+  assert.ok(await page.getByText("Have a BrowserIQ plugin link?").isVisible());
+  assert.ok(await page.getByRole("link", { name: "Open Copilot Chat" }).isVisible());
+  assert.ok(await page.locator("#plugin").isHidden());
+  await page.getByText("No plugin link? Install manually").click();
   const [plugin] = await Promise.all([page.waitForEvent("download"), page.click("#plugin")]);
   assert.equal(plugin.suggestedFilename(), "BrowserIQ.zip");
   const packaged = unzip(await readFile(await plugin.path()));

@@ -193,7 +193,7 @@ button:disabled { cursor: default; opacity: .5; filter: grayscale(.5); }
 .orb[data-hue="5"] { --hue: #00708a; --hue-light: #6fdcf2; }
 [role=alert] { margin: 8px 0 0; color: var(--danger); font-size: 12px; font-weight: bold; }
 .hint { margin: 10px 0 0; color: var(--muted); font-size: 11px; }
-.hint a { color: var(--link); }
+.hint a, .page li a { color: var(--link); }
 
 /* Status bar and LED */
 .statusbar {
@@ -279,7 +279,7 @@ summary { color: var(--link); font-weight: bold; cursor: pointer; }
 summary::marker { color: var(--pink); }
 .page ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
 .page li { margin-bottom: 4px; }
-.steps { margin: 0 0 10px; padding-left: 22px; }
+.steps { margin: 10px 0; padding-left: 22px; }
 .steps li { margin-bottom: 6px; }
 .steps li::marker { color: var(--pink); font-weight: bold; }
 .page b { color: var(--ink); }
